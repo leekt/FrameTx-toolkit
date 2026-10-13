@@ -2,8 +2,13 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { flushSync } from 'react-dom';
-import { Button } from '@cloudflare/kumo/components/button';
-import { Input } from '@cloudflare/kumo/components/input';
+import {
+  Button,
+  IconButton,
+  Input,
+  Wordmark,
+  AppShell,
+} from './schematic/components';
 import {
   DndContext,
   closestCenter,
@@ -155,20 +160,19 @@ function FrameRow({
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`frame ${isDragging ? 'dragging' : ''}`}
+      className={`ds-sequence-row frame ${isDragging ? 'dragging' : ''}`}
       data-mode={frame.mode}
     >
-      <Button
+      <IconButton
         variant="ghost"
-        size="sm"
         className="handle"
         disabled={disabled}
         {...attributes}
         {...listeners}
-        aria-label={`Move ${frame.title}`}
+        label={`Move ${frame.title}`}
       >
         ⠿
-      </Button>
+      </IconButton>
       <div className="frame-content">
         <details className="frame-editor">
           <summary className="frame-summary">
@@ -205,6 +209,7 @@ function FrameRow({
                   key={name}
                   size="sm"
                   variant={frame.mode === mode ? 'primary' : 'secondary'}
+                  aria-pressed={frame.mode === mode}
                   onClick={() => update({ mode })}
                 >
                   {name}
@@ -266,35 +271,32 @@ function FrameRow({
           })}
         </fieldset>
       </div>
-      <div className="frame-tools">
-        <Button
+      <div className="ds-actions">
+        <IconButton
           variant="ghost"
-          size="sm"
           disabled={disabled || index === 0}
-          aria-label={`Move ${frame.title} up`}
+          label={`Move ${frame.title} up`}
           onClick={() => move(-1)}
         >
           ↑
-        </Button>
-        <Button
+        </IconButton>
+        <IconButton
           variant="ghost"
-          size="sm"
           disabled={disabled || index === count - 1}
-          aria-label={`Move ${frame.title} down`}
+          label={`Move ${frame.title} down`}
           onClick={() => move(1)}
         >
           ↓
-        </Button>
-        <Button
+        </IconButton>
+        <IconButton
           variant="ghost"
-          size="sm"
           disabled={disabled}
-          aria-label={`Remove ${frame.title}`}
+          label={`Remove ${frame.title}`}
           title={`Remove ${frame.title}`}
           onClick={remove}
         >
           ×
-        </Button>
+        </IconButton>
       </div>
     </li>
   );
@@ -980,10 +982,10 @@ export default function Home() {
       : undefined;
   const failed = results?.some((r) => r.status !== 1 || r.rolledBack);
   return (
-    <div className="shell">
-      <header>
+    <AppShell>
+      <header className="ds-header">
         <Link className="brand" href="/">
-          vFrame <span className="muted">/ playground</span>
+          <Wordmark sub="vFrame" />
         </Link>
         <div className="header-right">
           <span className="network">Ethereum Sepolia</span>
@@ -1035,7 +1037,7 @@ export default function Home() {
                 items={frames}
                 strategy={verticalListSortingStrategy}
               >
-                <ol className="frame-list">
+                <ol className="frame-list ds-sequence">
                   {frames.map((frame, index) => (
                     <FrameRow
                       key={frame.id}
@@ -1195,7 +1197,7 @@ export default function Home() {
               </section>
             )}
           </section>
-          <aside className="aside">
+          <aside className="aside ds-panel">
             <section>
               <h2>Sequences</h2>
               <div className="presets">
@@ -1582,6 +1584,6 @@ export default function Home() {
           </a>
         </div>
       </footer>
-    </div>
+    </AppShell>
   );
 }
