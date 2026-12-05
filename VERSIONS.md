@@ -12,7 +12,7 @@ separately pins the fork-inclusion evidence.
 The [2026-12-05 review](spec/reviews/2026-12-05.md) adopted the EIP-8141 single-budget fee
 list, the EIP-8250 `[]`-legacy and single-use key rules, the EIP-7906 ASSERT/TXTRACE table,
 executable EIP-8298 SETCODEFROM, the revised EIP-8151 gas and failure output, and added
-EIP-8288 dependency frames. It covers 45 EIPs and verified all 9 inclusion records against
+EIP-8288 dependency frames. It covers 43 EIPs and verified all 9 inclusion records against
 `ethereum/forkcast@94bba22de4ee2a6f6a068020853f38d9d4b10b7f`: 8151, 8250, 8272, 7906 and 8298
 moved from Proposed to Considered for Hegotá. EIP-8288 has no forkcast fork relationship yet.
 Source currency does not mean every tracked proposal is fully implemented; the boundaries

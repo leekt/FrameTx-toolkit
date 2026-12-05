@@ -8,8 +8,7 @@ remain available for delegated accounts and P256/WebAuthn verification.
 [Source pins and SHA-256 checksums](sources.json) identify byte-for-byte snapshots under
 [`upstream/`](upstream/). [Fork inclusion decisions](inclusion.json) are pinned separately:
 EIP document status (such as Draft) is not fork-inclusion status (PFI/CFI/SFI/DFI).
-The check covers **45 EIPs**, including the complete `requires` dependency chain and
-vFrame's EIP-712/EIP-1153 dependencies, plus **9 fork-inclusion records** with checksummed
+The check covers **43 EIPs**, including the complete `requires` dependency chain, plus **9 fork-inclusion records** with checksummed
 status-history extracts. Inclusion records retain the upstream file hashes as provenance.
 See the [2026-12-05 review](reviews/2026-12-05.md) for changes and implementation boundaries.
 

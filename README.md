@@ -11,24 +11,6 @@ See [the current spec baseline](spec/README.md) for the selected AA proposals an
 implementation boundaries. The submodules and Foundry dependency pins record the published
 toolchain revisions; build those sources as described below.
 
-## vFrame: testing on a stock EVM
-
-[vFrame](vframe/README.md) is an ordinary Solidity EntryPoint for testing
-validation, account execution, sponsorship, keyed nonces, and atomic rollback. It runs
-without FrameTx EIPs or patched tools:
-
-```bash
-forge test --root vframe -vv
-```
-
-It includes SECP256K1/P256 owner accounts, a sponsor, a deterministic account factory,
-and a [web playground](web/README.md) for dragging, editing, simulating, and executing frames.
-The Sepolia example swaps Circle faucet USDC to ETH and spends it in an atomic group.
-The [Foundry deployment script](vframe/script/DeployVFrame.s.sol) calculates CREATE2 addresses
-and configures the web app automatically before deploying. See the
-[vFrame guide](vframe/README.md) for dependency setup, operation construction,
-and the differences from native protocol execution.
-
 ## Getting started with the native toolkit
 
 The patched solc and forge/anvil are built inside the toolchain submodules and invoked by
@@ -90,8 +72,7 @@ active. The repository does not yet claim a raw-transaction WebAuthn end-to-end 
 
 - Stock `forge` still runs the policy layer through the `policy` profile:
   `FOUNDRY_PROFILE=policy forge test --match-path test/FrameAccountPolicy.t.sol`.
-  The [vFrame project](vframe/README.md) also runs on stock tools. Native
-  `@future` compilation, `setFrameTx`, and frame opcodes need the patched binaries.
+  Native `@future` compilation, `setFrameTx`, and frame opcodes need the patched binaries.
 - Don't `foundryup` or `cargo install` the fork — invoking by path is the design. If the
   path gets old: `alias fforge=$PWD/foundry/target/debug/forge` (and `fanvil` likewise).
 - The patched forge runs any normal Foundry project unchanged. To use frame opcodes in

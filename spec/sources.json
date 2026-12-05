@@ -30,11 +30,6 @@
       "sha256": "9bae89bea18d2cd0da0b94bf2bd725a9c8c4deb6bc846186fcb513a8a89128d8"
     },
     {
-      "eip": 712,
-      "role": "vframe-dependency",
-      "sha256": "459086f5a0b2d6a0ac4e404faebf3660a49aa4b1712711521093380689f02304"
-    },
-    {
       "eip": 1014,
       "role": "dependency",
       "sha256": "c6b6b95eecf9979593921ee2fdf1986eb1671e43b9a312111072ad040f7290ac"
@@ -43,11 +38,6 @@
       "eip": 1052,
       "role": "dependency",
       "sha256": "9cf87c650190580d5402ade6122bf14293e02799894e05ce914eb7fb3978778f"
-    },
-    {
-      "eip": 1153,
-      "role": "vframe-dependency",
-      "sha256": "c0e7a2e793f3fa44f048b772a3fb4779199d29b6d240c97e3723ace1e46e1c40"
     },
     {
       "eip": 1559,
