@@ -19,8 +19,8 @@ contract SessionKeyAccountTest is AccountTestSuite {
     address constant TOKEN = address(0x7043);
     address constant OTHER_TOKEN = address(0x7044);
 
-    /// EIP-8141 EXPIRY_VERIFIER predeploy: target of the expiry frame.
-    address constant EXPIRY_VERIFIER = address(0x8141);
+    /// EIP-8141 EXPIRY_VERIFIER (keyless deployment): target of the expiry frame.
+    address constant EXPIRY_VERIFIER = 0x81413f0cF12e9b6a49B1D0439E081c577D57FfFf;
     uint64 constant VALID_UNTIL = 2_000_000_000;
 
     bytes4 constant TRANSFER = bytes4(keccak256("transfer(address,uint256)"));
@@ -163,15 +163,13 @@ contract SessionKeyAccountTest is AccountTestSuite {
             nonce: 0,
             stateGasLeft: 0,
             sigHash: bytes32(uint256(0xf00d)),
-            maxCost: 0,
             maxPriorityFeePerGas: 0,
-            maxFeePerGas: 0,
-            maxFeePerBlobGas: 0,
+            maxFee: 0,
+            gasPrice: 0,
             blobCount: 0,
             frameIndex: 0,
             frames: frames,
             signatures: sigs,
-            recentRootReferences: new IFrameVm.FrameTxRecentRootReference[](0),
             trace: emptyTrace(),
             approvableScopes: scopes
         });

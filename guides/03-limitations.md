@@ -10,16 +10,16 @@ can attempt.
 
 With `--enable-frame-transactions`, the local Foundry checkout accepts scalar EIP-8141
 and keyed EIP-8250 type-`0x06` envelopes through Anvil RPC. It mines and executes their
-frames. Canonical recent-root verification, raw POST_TX, public-pool policy and gossip
-remain incomplete.
+frames. Canonical recent-root verification, raw ASSERT execution, EIP-8288 proof
+verification, public-pool policy and gossip remain incomplete.
 
 | Status | Component | Detail |
 |---|---|---|
 | Implemented | Baseline Anvil RPC | Decode, validate, mine, retrieve, trace, and replay raw type-`0x06` transactions (scalar nonce, `fees`/`limits` envelope); atomic batches, default code, canonical raw-byte fork replay, and transaction-hash forks are covered by [`frame_tx.rs`](../foundry/crates/anvil/tests/it/frame_tx.rs). |
 | Implemented | Frame receipts | Consensus receipt encoding and trie roots include the payer and ordered `[status, gas_used, logs]` frame results; RPC receipts expose these as `payer` and `frameReceipts`. |
-| Implemented | Expiry activation | Enabled nodes install the canonical verifier at `0x8141` after source replay, and memory/fork resets restore it. |
+| Implemented | Expiry activation | Enabled nodes install the canonical verifier at `0x81413f0cF12e9b6a49B1D0439E081c577D57FfFf` after source replay, and memory/fork resets restore it. |
 | Missing | Ready post-quantum verifier | Schemes `0x03` through `0xff` remain reserved. ML-DSA would require an `ARBITRARY` witness plus validation-frame or custom-verifier code; no witness profile, verifier, account, paymaster, or raw Anvil path is shipped. |
-| Partial | Selected AA extensions | EIP-8250 wire/state bookkeeping is implemented. EIP-8272 has a verifier-frame encoder; canonical verifier execution remains pending. EIP-7906 trace construction and raw `POST_TX` are pending, and EIP-8298 is spec-only while its opcode is TBD. |
+| Partial | Selected AA extensions | EIP-8250 wire/state bookkeeping, including `[]`-legacy and single-use keys, is implemented. EIP-8272 has a verifier-frame encoder; its canonical code is not installed. EIP-7906 TXTRACE/EVENTDATACOPY run over host-supplied traces; trace construction and raw ASSERT execution are pending. EIP-8298 SETCODEFROM runs behind `--enable-eip8298`, without the block-access-list entry. EIP-8288 dependency frames are validated, charged and receipted, but proofs and the `AGGREGATED_VK`/`DEPS_HASH` header are not verified. |
 | Missing | Prefix policy | The validation-prefix simulation and DoS rules from the spec are not implemented as a public transaction-pool admission policy. |
 | Partial | Sponsorship RPC path | Raw-RPC sponsorship is covered end to end for both a default-code EOA sponsor (signature index 1) and a code-bearing sponsor contract in the `pay` frame; canonical-paymaster pool accounting is not. |
 | Known divergence | Fee-field width | Upstream admits fee scalars below `2**256`. The Frame decoder represents them as 256-bit values, but the current Alloy/REVM transaction APIs are `u128`, so Foundry validation rejects any fee field above `u128::MAX`. |
@@ -149,13 +149,14 @@ blocked, making `APPROVE` the sole permitted mutation in a VERIFY frame.
 
 The current specification explicitly grants this exception; it is not an unresolved
 conflict between `STATICCALL` and `APPROVE`. Ordinary state-changing instructions remain
-prohibited throughout VERIFY, including nested calls. The 2026-09-16 source review
+prohibited throughout VERIFY, including nested calls. The 2026-12-05 source review
 confirmed this requirement is unchanged.
 
 ## Current wire compatibility
 
 The old integrated devnet envelope with flat fee fields and a trailing
-`recent_root_references` list is rejected. EIP-8250 now preserves the nested `fees` list;
+`recent_root_references` list is rejected. `fees` is now `[max_fee, max_priority_fee_per_gas]`,
+and the signature hash commits to the length of empty-`msg` signatures;
 EIP-8272 uses leading verifier-frame calldata and adds no transaction field or opcode.
 Rebuild and re-sign old vectors. [spec/README.md](../spec/README.md) records the current
 payload, selectors, gas changes and implementation boundaries.

@@ -108,17 +108,18 @@ Prerequisites and the full build order live in [guides/01-build.md](guides/01-bu
 
 ## EIP roadmap
 
-The selected AA set is EIP-8141 plus **7906, 8250, 8272, 8298, and 8151**. PFI is
-eligible; DFI proposals are excluded. Inclusion is pinned as of 2026-09-16.
+The selected AA set is EIP-8141 plus **7906, 8250, 8272, 8298, 8151, and 8288**. PFI and CFI
+are eligible; DFI proposals are excluded. Inclusion is pinned as of 2026-12-05.
 
 | EIP | Status | Toolkit support |
 |---|---|---|
 | [8141](https://eips.ethereum.org/EIPS/eip-8141) Frame transactions | Hegotá SFI; Draft specification | Compiler, REVM, Forge and opt-in Anvil; explicit state-gas and mempool limits |
-| [7906](https://eips.ethereum.org/EIPS/eip-7906) Transaction assertions | PFI | Host fixtures; raw POST_TX execution remains pending |
-| [8250](https://eips.ethereum.org/EIPS/eip-8250) Keyed nonces | PFI | Nested-fee wire format, nonce bookkeeping and state-gas first-use charges |
-| [8272](https://eips.ethereum.org/EIPS/eip-8272) Recent roots | PFI | Verifier-frame tuple encoder; canonical verifier bytecode remains TBD |
-| [8298](https://eips.ethereum.org/EIPS/eip-8298) SETCODEFROM | PFI | Spec tracked; opcode remains TBD and execution is not implemented |
-| [8151](https://eips.ethereum.org/EIPS/eip-8151) Code-restricted ecRecover | PFI | Compiler semantics and explicit Ethereum-only REVM/Foundry/Anvil opt-in |
+| [7906](https://eips.ethereum.org/EIPS/eip-7906) Transaction assertions | CFI | TXTRACE (0xB6) and EVENTDATACOPY (0xB7) over host-supplied traces; raw ASSERT execution remains pending |
+| [8250](https://eips.ethereum.org/EIPS/eip-8250) Keyed nonces | CFI | Wire format, `[]`-legacy and single-use keys, access cost and first-use state gas |
+| [8272](https://eips.ethereum.org/EIPS/eip-8272) Recent roots | CFI | Verifier-frame tuple encoder; canonical verifier code is not installed |
+| [8298](https://eips.ethereum.org/EIPS/eip-8298) SETCODEFROM | CFI | Opcode 0xA7 in REVM behind Anvil `--enable-eip8298`; solc `setcodefrom` at `@future` |
+| [8151](https://eips.ethereum.org/EIPS/eip-8151) Code-restricted ecRecover | CFI | Compiler semantics and explicit Ethereum-only REVM/Foundry/Anvil opt-in |
+| [8288](https://eips.ethereum.org/EIPS/eip-8288) Dependency frames | Draft; no fork record | DEP_VERIFY frames validated, charged and receipted; proofs trusted locally |
 | [7997](https://eips.ethereum.org/EIPS/eip-7997) Deterministic factory | Glamsterdam SFI | Exact factory/runtime and Create2FactoryLib; activation nonce/fork gating not modeled |
 
 EIP-7819 and EIP-7851 were DFI'd at [ACDE 245](https://forkcast.org/calls/acde/245/)
@@ -363,7 +364,8 @@ send a raw signed type-`0x06` envelope via `eth_sendRawTransaction`. The default
 rejects frame transactions, and object-form `eth_call`/`eth_sendTransaction` requests are
 not silently downgraded. On supported pre-Amsterdam Ethereum profiles, Anvil validates,
 mines, traces, and replays frame transactions, exposes `payer` and `frameReceipts` in the
-RPC receipt, and installs the canonical expiry verifier at `0x8141`. `forge test`
+RPC receipt, and installs the canonical expiry verifier at
+`0x81413f0cF12e9b6a49B1D0439E081c577D57FfFf`. `forge test`
 additionally exercises accounts in isolation via the `setFrameTx` cheatcode. See
 [guides/04-foundry.md](guides/04-foundry.md).
 
@@ -391,7 +393,7 @@ and opt-in Anvil raw RPC with frame receipts, traces, replay and expiry verifica
 The published gitlinks predate this migration; see [VERSIONS.md](VERSIONS.md) for pins
 and verification.
 Current working-tree support and remaining gaps are recorded in [spec/README.md](spec/README.md).
-Keyed nonces use the current EIP-8250 format; recent-root verification, raw POST_TX execution,
-public-pool policy, gossip, and complete Amsterdam state-gas integration remain pending.
-EIP-8298 is tracked without assigning its TBD opcode. ML-DSA is not a native scheme and
+Keyed nonces use the current EIP-8250 format; recent-root verification, raw ASSERT execution,
+EIP-8288 proof verification, public-pool policy, gossip, and complete Amsterdam state-gas
+integration remain pending. EIP-8298 SETCODEFROM requires `--enable-eip8298`. ML-DSA is not a native scheme and
 no ready verifier is shipped. EIP-8151 retains its explicit Ethereum-only opt-in.

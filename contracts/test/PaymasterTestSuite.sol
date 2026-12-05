@@ -189,15 +189,13 @@ abstract contract PaymasterTestSuite is FrameTest {
             nonce: 0,
             stateGasLeft: 0,
             sigHash: PAYMASTER_SUITE_SIG_HASH,
-            maxCost: _paymasterTestMaxCost(),
             maxPriorityFeePerGas: 0,
-            maxFeePerGas: 0,
-            maxFeePerBlobGas: 0,
+            maxFee: _paymasterTestMaxCost(),
+            gasPrice: 0,
             blobCount: 0,
             frameIndex: 0,
             frames: frames,
             signatures: _sharedSignatures(accountCase.signaturePrefix),
-            recentRootReferences: new IFrameVm.FrameTxRecentRootReference[](0),
             trace: emptyTrace(),
             approvableScopes: SCOPE_EXECUTION
         });

@@ -67,7 +67,7 @@ resolved target, so a null target is correctly treated as `tx.sender`, not addre
 ## Expiry without reading the clock
 
 `TIMESTAMP` is banned in the validation prefix. A session-key transaction instead begins
-with the protocol's expiry verifier at `address(0x8141)`, carrying an eight-byte big-endian
+with the protocol's expiry verifier at `0x81413f0cF12e9b6a49B1D0439E081c577D57FfFf`, carrying an eight-byte big-endian
 deadline. The protocol admits that frame only at index zero and rejects the transaction once
 the deadline passes.
 
@@ -113,7 +113,7 @@ compatible paymaster for public sponsorship.
 
 | # | Mode | Flags | Target | Data | Purpose |
 |---|---|---|---|---|---|
-| 0 | `VERIFY` | `0x0` | expiry verifier (`0x8141`) | 8-byte deadline | Protocol-enforced time bound |
+| 0 | `VERIFY` | `0x0` | expiry verifier (`0x81413f0cF12e9b6a49B1D0439E081c577D57FfFf`) | 8-byte deadline | Protocol-enforced time bound |
 | 1 | `VERIFY` | `0x3` | account or null | `validate(sessionSigIndex)` | Authenticate, enforce policy, approve execution and payment |
 | 2… | `SENDER` | operation flags | allowlisted target | allowlisted calldata | Restricted operations |
 

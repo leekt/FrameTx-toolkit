@@ -26,17 +26,18 @@ see [VERSIONS.md](../VERSIONS.md) for source pins and current verification.
 | `forge build` compiling `@future` sources natively | **Done** — refreshed foundry-core `f415f6fef0a62f44c7faa83daa8e37b14f0e009b` adds `EvmVersion::Future`; `evm_version = "@future"` plus `experimental = true` drive the patched solc over standard JSON |
 | Current-spec checks | See [current verification](../VERSIONS.md#current-verification) |
 | `setFrameTx` / `clearFrameTx` cheatcodes | **Done** |
-| `forge test` executing frame accounts | **Done** — 295/295 tests across 15 suites, including malformed/wrong signature refusal for supported paths, real Kernel v3.3 and EIP-7702 migration fixtures, all account roles, both rollback paths, and the paymaster matrix |
+| `forge test` executing frame accounts | **Done** — 311/311 tests across 16 suites, including malformed/wrong signature refusal for supported paths, real Kernel v3.3 and EIP-7702 migration fixtures, all account roles, both rollback paths, and the paymaster matrix |
 | anvil accepting baseline type `0x06` transactions | **Done** — explicit opt-in; decode, validate, and execute through the integration suite |
 | Post-quantum verification | Not shipped — ML-DSA must use an `ARBITRARY` witness and validation-frame/custom-verifier logic; no verifier, account, paymaster, or raw Anvil path is included |
 | Atomic batches and default code in anvil | **Done** — terminator rollback, mid-batch skip, signature-index selection all pinned |
 | Frame receipts and receipt trie roots | **Done** — `payer` plus ordered `frameReceipts` over RPC and canonical typed consensus encoding |
 | Raw tracing and fork replay | **Done** — `trace_rawTransaction`, `trace_replayTransaction`, raw-block fetches, and transaction-hash replay |
-| Canonical expiry verifier | **Done** — installed at `0x8141` after inherited source replay and restored on reset |
+| Canonical expiry verifier | **Done** — installed at `0x81413f0cF12e9b6a49B1D0439E081c577D57FfFf` after inherited source replay and restored on reset |
 | EIP-8151 code-restricted ECRecover | **Done** — separate Ethereum-only opt-in with compiler mutability/formal modeling, VM gas/raw-code checks, reset, replay, overrides, and end-to-end tests |
-| EIP-8250 keyed nonces | Current nested-fee envelope, nonce bookkeeping and first-use state charges; pool policy remains incomplete |
-| EIP-8272 / EIP-7906 execution | Root frame encoder and assertion fixtures; canonical root verifier and raw POST_TX execution remain pending |
-| EIP-8298 SETCODEFROM | Spec tracked; opcode TBD and execution pending |
+| EIP-8250 keyed nonces | Current envelope, `[]`-legacy and single-use keys, access cost and first-use state charges; pool policy remains incomplete |
+| EIP-8272 / EIP-7906 execution | Root frame encoder; TXTRACE/EVENTDATACOPY over host-supplied traces; canonical root verifier and raw ASSERT execution remain pending |
+| EIP-8298 SETCODEFROM | **Done** — opcode `0xA7` behind `--enable-eip8298` (Prague+); block-access-list entry pending |
+| EIP-8288 dependency frames | Static rules, proof gas, fixed receipt and 16-dependency RPC limit; proofs trusted locally |
 | Contract `pay` frames over raw RPC | **Done** — default-code and code-bearing sponsors are covered |
 
 ## Building
@@ -100,13 +101,13 @@ struct FrameTxFrame  { uint8 mode; uint8 flags; address target; uint64 gasLimit;
                        uint64 stateGasLimit; uint256 value; bytes data; uint8 status;
                        uint64 executionGasUsed; uint64 stateGasUsed; }
 struct FrameTxSignature { uint8 scheme; address signer; bytes32 msgHash; bytes signature; }
-struct FrameTxRecentRootReference { bytes32 sourceId; uint64 slot; bytes32 root; }
+struct FrameTxTrace { FrameTxBalanceDiff[] balanceDiffs; FrameTxStorageDiff[] storageDiffs;
+                      FrameTxCodeDiff[] codeDiffs; FrameTxNonceDiff[] nonceDiffs;
+                      FrameTxEvent[] events; uint256 gasPreCharge; address gasPayer; }
 struct FrameTx { address sender; uint64 nonce; uint64 stateGasLeft; bytes32 sigHash;
-                 uint256 maxCost; uint256 maxPriorityFeePerGas;
-                 uint256 maxFeePerGas; uint256 maxFeePerBlobGas; uint64 blobCount;
-                 uint64 frameIndex; FrameTxFrame[] frames; FrameTxSignature[] signatures;
-                 FrameTxRecentRootReference[] recentRootReferences;
-                 FrameTxTrace trace; uint64 approvableScopes; }
+                 uint256 maxPriorityFeePerGas; uint256 maxFee; uint256 gasPrice;
+                 uint64 blobCount; uint64 frameIndex; FrameTxFrame[] frames;
+                 FrameTxSignature[] signatures; FrameTxTrace trace; uint64 approvableScopes; }
 
 function setFrameTx(FrameTx calldata frameTx) external;
 function clearFrameTx() external;
@@ -127,7 +128,7 @@ Frame transactions are disabled by default. Start Anvil with
 `--enable-frame-transactions`, then submit the baseline type `0x06` through
 `eth_sendRawTransaction`. Object-form Frame requests are rejected; this path intentionally
 requires the canonical signed envelope. The envelope, canonical signature hash (with
-empty-`msg` elision), native secp256k1/P256 entries, frame
+empty-`msg` bytes replaced by their length), native secp256k1/P256 entries, frame
 execution with correct callers, VERIFY-as-static, the approval context, atomic batches, and
 default code are all implemented and covered by `crates/anvil/tests/it/frame_tx.rs` in the
 foundry submodule. The integration tests assert on resulting state, payment, typed receipts
@@ -140,7 +141,8 @@ test proves the owner paid while the payer EOA's own account nonce did not advan
 
 The opt-in is supported on Ethereum execution profiles before Amsterdam. OP Stack, Tempo,
 Monad, and Amsterdam state-gas profiles reject Frame envelopes at submission. Enabled nodes
-install the canonical expiry verifier runtime at `0x8141` after any inherited source
+install the canonical expiry verifier runtime at
+`0x81413f0cF12e9b6a49B1D0439E081c577D57FfFf` after any inherited source
 transaction replay; in-memory and fork resets restore the verifier.
 
 Mined RPC receipts expose the paying account as `payer` and ordered nested results as
@@ -150,10 +152,16 @@ as the typed consensus receipt and included in the block receipt trie. Parity
 diffs; raw tracing does not commit them. Fork replay fetches and verifies canonical raw bytes,
 including for transaction-hash forks whose source block contains type `0x06`.
 
-The real wire path accepts scalar EIP-8141 or keyed EIP-8250 nonces, with no recent-root list or
-POST_TX suffix. Keyed nonce state is implemented; canonical recent-root verification, trace
-construction, and POST_TX rollback remain pending. Recent-root and POST_TX trace values are available only
-as host-supplied `setFrameTx` fixture data.
+The real wire path accepts scalar EIP-8141 or keyed EIP-8250 nonces and EIP-8288 dependency
+frames. A DEP_VERIFY frame executes nothing: it receives status 1 with its full execution limit
+used, and its dependencies are trusted rather than proven. Keyed nonce state is implemented;
+canonical recent-root verification, trace construction, and ASSERT rollback remain pending.
+ASSERT trace values are available only as host-supplied `setFrameTx` data.
+
+Fees follow EIP-8141's single budget: `max_fee` must cover `max_gas * base_fee + blob_fee`;
+approval collects `max_cost`; settlement burns the base and blob fee, pays the coinbase
+`min(prio * gas_used, max_cost - base_fee_paid)` and refunds the rest. `GASPRICE` reports
+`base_fee + max_priority_fee // max_gas`.
 
 Frames execute inside one persistent outer REVM journal. Later frames observe earlier writes,
 multi-frame atomic batches use journal checkpoints, and the executor commits the cumulative
@@ -198,8 +206,9 @@ Still open:
 | Contract paymaster path | Default-code and contract sponsors work over raw RPC; canonical-paymaster reservation rules remain pending |
 | Mempool rules | The spec's validation-prefix DoS policy is not implemented |
 | EIP-8250 activation/pool | No fork-boundary switch/eviction or keyed public-pool replacement policy |
-| EIP-8272 recent roots | Current spec adds no wire fields; verifier-frame encoding is supported, but canonical `RECENT_ROOT_CODE` remains TBD upstream |
-| EIP-7906 POST_TX | No suffix validation, trace construction, or execution-body rollback; gas remains provisional |
+| EIP-8272 recent roots | Current spec adds no wire fields; verifier-frame encoding is supported, but the canonical code is not installed (no slot numbers) |
+| EIP-7906 ASSERT | No suffix validation, trace construction, or execution-body rollback |
+| EIP-8288 proofs | No proof, `AGGREGATED_VK` or `DEPS_HASH` verification |
 | Amsterdam state gas | Frame transactions are rejected when node-level EIP-2780/EIP-8037 state-gas rules are active; the per-frame `limits.state` pools here meter only EIP-8141's own charge points |
 | EIP-8151 activation/vectors | No named-fork activation or official EEST vectors exist; the toolkit uses explicit Prague-or-later opt-in |
 | Networking | No public gossip policy or blob-sidecar wrapper for type `0x06` |

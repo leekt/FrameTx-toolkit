@@ -81,7 +81,7 @@ contract WebAuthnPaymaster {
                 credential
             )) revert InvalidWebAuthnAssertion();
 
-        uint256 maxCost = FrameTxLib.maxCost();
+        uint256 maxCost = FrameTxLib.maxFee();
         if (maxCost > maxSponsoredCost) revert CostTooHigh(maxCost);
 
         uint256 scope = FrameTxLib.frameAllowedScope(FrameTxLib.currentFrameIndex());

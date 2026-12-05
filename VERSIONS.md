@@ -2,18 +2,21 @@
 
 ## Current specification snapshot
 
-Checked 2026-09-16 against `ethereum/EIPs@90194cfa32915fc8a4ba5b7eea783774c2182b7f`.
-The selected AA proposals are **8141, 7906, 8250, 8272, 8298 and 8151**. EIP-7819 and
-EIP-7851 are excluded following their 2026-09-10 Hegotá DFI decisions. PFI proposals remain
-eligible. [spec/sources.json](spec/sources.json) pins the selected sources and relevant gas/slot
-dependencies by revision and checksum; [spec/inclusion.json](spec/inclusion.json) separately
-pins the fork-inclusion evidence.
+Checked 2026-12-05 against `ethereum/EIPs@2531ce094ea203db1999382143aa12b081b524e1`.
+The selected AA proposals are **8141, 7906, 8250, 8272, 8298, 8151 and 8288**. EIP-7819 and
+EIP-7851 are excluded following their 2026-09-10 Hegotá DFI decisions. PFI and CFI proposals
+remain eligible. [spec/sources.json](spec/sources.json) pins the selected sources and relevant
+gas/slot dependencies by revision and checksum; [spec/inclusion.json](spec/inclusion.json)
+separately pins the fork-inclusion evidence.
 
-The [2026-09-16 review](spec/reviews/2026-09-16.md) refreshed EIP-8038's clarifications,
-expanded coverage to 44 EIPs and verified all 9 inclusion records against
-`ethereum/forkcast@ccfe45542b0753d3c7fd2c4a59411febeb883ac8`. The six selected AA proposals
-and their inclusion decisions are unchanged. Source currency does not mean every tracked
-proposal is fully implemented; the boundaries below still apply.
+The [2026-12-05 review](spec/reviews/2026-12-05.md) adopted the EIP-8141 single-budget fee
+list, the EIP-8250 `[]`-legacy and single-use key rules, the EIP-7906 ASSERT/TXTRACE table,
+executable EIP-8298 SETCODEFROM, the revised EIP-8151 gas and failure output, and added
+EIP-8288 dependency frames. It covers 45 EIPs and verified all 9 inclusion records against
+`ethereum/forkcast@94bba22de4ee2a6f6a068020853f38d9d4b10b7f`: 8151, 8250, 8272, 7906 and 8298
+moved from Proposed to Considered for Hegotá. EIP-8288 has no forkcast fork relationship yet.
+Source currency does not mean every tracked proposal is fully implemented; the boundaries
+below still apply.
 
 [spec/EIP8141.md](spec/EIP8141.md) is an exact upstream snapshot. Historical fixture-only
 extensions are documented in [spec/TOOLKIT-FIXTURES.md](spec/TOOLKIT-FIXTURES.md), outside the
@@ -21,16 +24,16 @@ normative body. See [the spec baseline](spec/README.md) for current wire changes
 
 ## Reproducibility status
 
-The following gitlinks pin the published toolchain, including the latest-spec migration
-and removal of DFI features. Foundry's manifest and lockfile pin all twelve REVM crates
+The following gitlinks pin the published 2026-12-05 toolchain (EIP-8288 and the latest AA
+spec sync). Foundry's manifest and lockfile pin all twelve REVM crates
 to the same published revision as the REVM submodule. Its foundry-core dependency remains
 at the revision below. A recursive clone restores these sources without local path patches.
 
 | Component | Pinned at | Date | Source |
 |---|---|---|---|
-| **Solidity gitlink (`develop`)** | `b10327c16ff95b15080ac5ba6abb1ff1ef3f06a3` | 2026-09-16 | [leekt/solidity `develop`](https://github.com/leekt/solidity/tree/develop), with the current EIP-8141 compiler work merged into the fork's default development branch |
-| **revm gitlink (`main`)** | `cf4c47a0997295279a71a34ccc343b15c1d87e67` | 2026-09-16 | [leekt/revm `main`](https://github.com/leekt/revm/tree/main), with the current EIP-8141 execution work merged into the fork's default branch |
-| **Foundry gitlink (`master`)** | `217047e6f39971f93c1aadba902751bfcbe37235` | 2026-09-16 | [leekt/foundry `master`](https://github.com/leekt/foundry/tree/master), with the current FrameTx/Anvil integration and primary-branch dependency pins |
+| **Solidity gitlink (`develop`)** | `dc8539da020d729449236f438f3940dcef34f484` | 2026-12-05 | [leekt/solidity `develop`](https://github.com/leekt/solidity/tree/develop), with the current EIP-8141 compiler work merged into the fork's default development branch |
+| **revm gitlink (`main`)** | `78397beb08909a0e0be69a84ebc8a9f45d362d86` | 2026-12-05 | [leekt/revm `main`](https://github.com/leekt/revm/tree/main), with the current EIP-8141 execution work merged into the fork's default branch |
+| **Foundry gitlink (`master`)** | `d2547cc6963f1ecfb69e2595cd38cd62cd3b016f` | 2026-12-05 | [leekt/foundry `master`](https://github.com/leekt/foundry/tree/master), with the current FrameTx/Anvil integration and primary-branch dependency pins |
 | **foundry-core gitlink (`main`)** | `f415f6fef0a62f44c7faa83daa8e37b14f0e009b` | 2026-08-24 | [leekt/foundry-core `main`](https://github.com/leekt/foundry-core/tree/main), including experimental `@future` compiler support |
 | **ZeroDev Kernel v3.3 Soldeer dependency** | `cd697c7e21715d015e0643af22310a99aa17433b` | 2025-04-03 | [zerodevapp/kernel](https://github.com/zerodevapp/kernel/tree/cd697c7e21715d015e0643af22310a99aa17433b), exact git revision in `contracts/soldeer.lock` for the real factory/proxy/ECDSA-root migration fixture |
 | **Solady Soldeer dependency** | `3f2f5345261904463f5429c9031c3d2185c0f4fe` (`0.0.278`) | 2024-12-07 | [Vectorized/solady](https://github.com/Vectorized/solady/tree/3f2f5345261904463f5429c9031c3d2185c0f4fe), preserving the Kernel fixture's exact prior revision and providing the project-wide `solady/` import |
@@ -63,8 +66,9 @@ compares selected EIP contents and inclusion decisions. It exits 1 for upstream 
 | TXPARAM/FRAMEPARAM/SIGPARAM | REVM `frame_tx.rs`, FrameTxContext, Forge cheatcode, FrameTxLib |
 | Receipts, EIP-7778 and EIP-8037 | Anvil settlement and block executor; frame receipts and cumulative accounting |
 | Recent roots | Current EIP-8272 verifier-frame calldata and EIP-7843 slotNumber; no extra wire field or normative opcode |
-| POST_TX | EIP-7906 fixture selectors; raw suffix execution, trace production and validation-preserving rollback remain pending |
-| SETCODEFROM | EIP-8298 source/code retention, runtime/static restrictions, EIP-8038 gas; opcode remains TBD |
+| Dependency frames | EIP-8288 DEP_VERIFY static rules, `dependencies(tx)`, proof gas and fixed receipt in Foundry primitives and Anvil |
+| ASSERT | EIP-7906 TXTRACE (0xB6) and EVENTDATACOPY (0xB7) over host-supplied traces; raw suffix execution, trace production and validation-preserving rollback remain pending |
+| SETCODEFROM | EIP-8298 opcode 0xA7 in REVM (Anvil `--enable-eip8298`) and solc `setcodefrom` at `@future`; BAL code-hash form pending |
 | ecRecover | EIP-8151 raw-code eligibility, access gas, warmth, replay and L2 state context |
 
 ## Current implementation limits
@@ -77,27 +81,35 @@ compares selected EIP contents and inclusion decisions. It exits 1 for upstream 
   or keyed public-pool replacement rules. The obsolete flat-fee/root envelope is rejected.
 - Fee scalars are decoded as U256 but rejected above u128 because the Alloy/REVM fee APIs
   cannot represent larger values.
-- EIP-7906 introspection and historical root data remain synthetic host fixtures; their
-  provisional opcode allocation is not an upstream registry assignment. No raw POST_TX or
-  current EIP-8272 canonical verifier is claimed.
-- EIP-8298 is tracked as a specification; no executable opcode is assigned while upstream
-  leaves it TBD.
+- EIP-7906 trace values are supplied by the host through `setFrameTx`; no raw ASSERT
+  suffix execution, trace construction or rollback is claimed. EIP-8272's canonical
+  `RECENT_ROOT_CODE` is concrete upstream but not installed, since Anvil tracks no slot numbers.
+- EIP-8298 SETCODEFROM executes under Prague-or-later rules only with `--enable-eip8298`;
+  the block-access-list code-hash entry and system-contract list beyond the four Prague
+  addresses are not modeled.
+- EIP-8288 dependencies are trusted locally: frames are validated statically and charged
+  `dependency_proof_gas`, but no proof, `AGGREGATED_VK` or `DEPS_HASH` header is verified.
+  The RPC rejects more than `MAX_SIGS_PER_TX` (16) deduplicated dependencies.
 - Anvil's existing EIP-7997 factory has the exact runtime/address but not the required
   fork-gated initialization and nonce 1.
-- EIP-8151 remains explicitly enabled under Prague-or-later Ethereum rules; solc exposes its
-  view mutability only at `@future`. EIP-7702's adopted ef0100 behavior remains supported.
+- EIP-8151 remains explicitly enabled under Prague-or-later Ethereum rules (6100 cold /
+  3200 warm, empty output on failure); solc exposes its view mutability only at `@future`. EIP-7702's adopted ef0100 behavior remains supported.
 
-## Latest review verification (2026-09-16)
+## Latest review verification (2026-12-05)
+
+Verified from the modified checkout on macOS arm64 against local path dependencies:
+Foundry primitives frame tests 41, Anvil Frame backend 47, raw Frame RPC 32, Anvil EIP-8151
+and EIP-8298 RPC 10, native contracts 311, REVM
+interpreter/handler/bytecode/context-interface units, full non-semantic isoltest at default
+and `@future`, and drift-checker regressions 12. The Python keyed vector matches Rust, and the
+drift check is clean against the revisions above. Foundry was re-checked
+(`cargo check -p anvil`) after re-pinning REVM to the published revision.
+
+## Previous review verification (2026-09-16)
 
 The [specification review](spec/reviews/2026-09-16.md#verification) verified 44 EIP snapshots
-and 9 fork-inclusion records against current upstream. All 447 tests run for the review
-passed: native contracts 295, Anvil Frame backend 45, raw Frame RPC 32, EIP-8151 RPC 7,
-REVM EIP-8038 constants 2, stock Osaka vFrame 54, and drift-checker regressions 12.
-This was a focused review, not a complete toolchain rebuild or full EEST conformance run.
-
-Before publication, locked dependency resolution confirmed all twelve REVM crates came from
-the published revision above, with no unrelated lockfile changes. The 45 Anvil Frame backend
-tests and 32 raw Frame RPC tests passed again against those git dependencies.
+and 9 fork-inclusion records against then-current upstream. All 447 tests run for the review
+passed.
 
 ## Migration verification (2026-09-15)
 

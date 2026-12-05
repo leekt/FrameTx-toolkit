@@ -39,8 +39,8 @@ Error: foundry config error: Unknown evm version: @future for setting `evm_versi
 Execution is patched separately: stock revm treats `0xaa` and `0xb0`–`0xb9` as invalid.
 The account tests install compiled runtimes with `vm.etch` (from forge's own artifacts,
 via `vm.getDeployedCode`) and execute them under the patched revm with host context from
-the `setFrameTx` cheatcode. That cheatcode copies host-supplied recent roots, POST_TX traces,
-diffs, and events; it does not make them normative transaction data. This is real opcode
+the `setFrameTx` cheatcode. That cheatcode copies host-supplied EIP-7906 ASSERT traces and
+events; it does not make them normative transaction data. This is real opcode
 execution, not a Solidity mock.
 
 ## The policy/glue split, and why it is good design

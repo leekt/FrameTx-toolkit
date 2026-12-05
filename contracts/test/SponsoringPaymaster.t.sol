@@ -127,15 +127,13 @@ contract SponsoringPaymasterTest is PaymasterTestSuite {
             nonce: 0,
             stateGasLeft: 0,
             sigHash: bytes32(uint256(0xf00d)),
-            maxCost: maxCost,
             maxPriorityFeePerGas: 0,
-            maxFeePerGas: 0,
-            maxFeePerBlobGas: 0,
+            maxFee: maxCost,
+            gasPrice: 0,
             blobCount: 0,
             frameIndex: 1,
             frames: frames,
             signatures: sigs,
-            recentRootReferences: new IFrameVm.FrameTxRecentRootReference[](0),
             trace: emptyTrace(),
             approvableScopes: scopes
         });

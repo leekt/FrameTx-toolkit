@@ -1,7 +1,7 @@
 {
-  "checked_at": "2026-09-16",
+  "checked_at": "2026-12-05",
   "repository": "ethereum/forkcast",
-  "revision": "ccfe45542b0753d3c7fd2c4a59411febeb883ac8",
+  "revision": "94bba22de4ee2a6f6a068020853f38d9d4b10b7f",
   "policy": "PFI, CFI, SFI and Included are eligible; DFI is excluded.",
   "proposals": [
     {
@@ -11,7 +11,7 @@
       "call": "acde/244",
       "date": "2026-08-27",
       "sha256": "cd2f2930dbff644af009265747f50cf4934b0c48aace2fbc4c540f02e45f7893",
-      "upstream_sha256": "d03d3714903675d538c1cfc00760f41563ea5f6beb17959a02389d5d3b1b00ca"
+      "upstream_sha256": "63f30759e748b5137120d0d83b809e591db160d0713736ba80bb57bf6196314f"
     },
     {
       "eip": 7819,
@@ -34,38 +34,38 @@
     {
       "eip": 8151,
       "fork": "Hegota",
-      "status": "Proposed",
-      "call": "acde/238",
-      "date": "2026-06-04",
-      "sha256": "29e19c5a0cde8dbc7b4e95aa9f621d08896f0390e15a34840dcb645cbe71f83e",
-      "upstream_sha256": "a696a6d616c11e03f3d2c4e92eb99abb6586b41cbf36cc28e6ea89d5cc049f82"
+      "status": "Considered",
+      "call": "acde/247",
+      "date": "2026-10-08",
+      "sha256": "46088ea9de8cd622eebaf6aadc712465bceeec39ccb40378d2bbabbf2912751f",
+      "upstream_sha256": "8df8b5d6a4d475ab647491315635031496c62ec8fbc33414c12a26afb78b2d55"
     },
     {
       "eip": 8250,
       "fork": "Hegota",
-      "status": "Proposed",
-      "call": "acde/240",
-      "date": "2026-07-02",
-      "sha256": "2bf02b21475d265c685df9b1354f943c141f5485ecdc8bac0d79bcebab2a532e",
-      "upstream_sha256": "2a075831e7d84c5c8150c98a3d55ffff2cfd0de75c3466699ba747053f363902"
+      "status": "Considered",
+      "call": "acde/246",
+      "date": "2026-09-24",
+      "sha256": "d65636178e976e18cad9349a30bc05284193cbe33bce1c6109d5bf0872273fcb",
+      "upstream_sha256": "6a01d553847762677396faeadd062d3ba6f59e171b68459761f30a61a6129a0a"
     },
     {
       "eip": 8272,
       "fork": "Hegota",
-      "status": "Proposed",
-      "call": "acde/240",
-      "date": "2026-07-02",
-      "sha256": "575a47f6d2a49ce2eefef44663836af18be304b3a305bfb46a200e9c01c37317",
-      "upstream_sha256": "c8497d7851122f9feb8a5edbf100d324395138bfd8611a99a2a03fdcec4f4b1b"
+      "status": "Considered",
+      "call": "acde/246",
+      "date": "2026-09-24",
+      "sha256": "88e2f8b1fd2c4c5b025f310409754f3aa591185c73b7ece8e19ac0f34dbeeeef",
+      "upstream_sha256": "020f625b39f2bfeeb5e08ded4121eb5db086345fa4145d718455396315ada75f"
     },
     {
       "eip": 7906,
       "fork": "Hegota",
-      "status": "Proposed",
-      "call": "acde/242",
-      "date": "2026-07-30",
-      "sha256": "5303d49fe4b70ab1751ef782f91736be2259f3f2ff109a57486cb7cba05c558a",
-      "upstream_sha256": "9ff7527a9f1d8d31ff4ed4cb57450742e15bed48d160ca620cf0997b973a6b93"
+      "status": "Considered",
+      "call": "acde/246",
+      "date": "2026-09-24",
+      "sha256": "35ef77f33fc21712fe64e3dc22db756434fa24ef251894d0dd483c65bc63cab6",
+      "upstream_sha256": "e5b8cf6ee3f7c6c5e546fac188fe636034ee90f97a683eb523fc566b046fe9ee"
     },
     {
       "eip": 7997,
@@ -74,16 +74,16 @@
       "call": null,
       "date": "2026-08-04",
       "sha256": "decf3cdeac8806f1ceb919028131de1bc485b3da359cf86cbb770c6411ac0d15",
-      "upstream_sha256": "691c57f622d1db477c63a983e8bdd92f0ae8d8d6f66e2f5bfdf8bcb69c605ec3"
+      "upstream_sha256": "cbf8fc0e319383e3f59f2ff90ddd3c816c86740f2aba744dad4e0d7186097988"
     },
     {
       "eip": 8298,
       "fork": "Hegota",
-      "status": "Proposed",
-      "call": "acde/240",
-      "date": "2026-07-02",
-      "sha256": "eced7172ffe517a6d7238a36705b3095ebc646116ca8d2f2dff6aac6a306b911",
-      "upstream_sha256": "71104573cb8927dcab0bbf966aa4642a67334d564ca06f114b471df975d4c76d"
+      "status": "Considered",
+      "call": "acde/247",
+      "date": "2026-10-08",
+      "sha256": "270d34328dbe5ab3e4ca7413d5fd66c5e4a5e638e76fe9365ff6c26502e85f9b",
+      "upstream_sha256": "7cdd64520ce67af07d585410b50519dc6473b9b2d5b45c97b63a3d848d274ac0"
     }
   ]
 }

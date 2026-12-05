@@ -27,7 +27,7 @@ are unchanged; see [VERSIONS.md](../VERSIONS.md).
 
 Soldeer restores Solidity dependencies from the contract lockfile. The repository sync
 command fetches remote refs without replacing the recorded checkouts. Current migration
-checks are recorded in [VERSIONS.md](../VERSIONS.md#latest-review-verification-2026-09-16).
+checks are recorded in [VERSIONS.md](../VERSIONS.md#latest-review-verification-2026-12-05).
 
 Follow the build order below from a fresh clone.
 
@@ -67,7 +67,11 @@ cmake --build solidity/build --target solc \
       -j "$(nproc 2>/dev/null || sysctl -n hw.ncpu)"
 ```
 
-The binary lands at `solidity/build/solc/solc`. Verify the tooling-fixture builtins before
+On macOS with Apple clang 21 and SDK 27.2, the vendored range-v3 fails to compile against
+the new libc++. Reconfigure against the previous SDK, for example
+`-DCMAKE_OSX_SYSROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk`, then rebuild.
+
+The binary lands at `solidity/build/solc/solc`. Verify the frame and assertion builtins before
 using its output:
 
 ```bash
@@ -75,6 +79,7 @@ cat > /tmp/frame-probe.sol <<'EOF'
 contract T {
     function approve() external { assembly { approvetx(0, 0, 3) } }
     function traceCount() external view returns (uint256 n) { assembly { n := txtrace(0, 0) } }
+    function adopt(address s) external returns (uint256 ok) { assembly { ok := setcodefrom(s) } }
 
 }
 EOF
@@ -84,7 +89,8 @@ rm -f /tmp/frame-probe.sol
 ```
 
 Successful compilation identifies the current tooling compiler. A missing `approvetx`
-identifies stock solc; a missing `txtrace` identifies a compiler without the assertion fixture.
+identifies stock solc; a missing `txtrace` or `setcodefrom` identifies a compiler without the
+EIP-7906 or EIP-8298 builtins.
 
 ## 2. Build Foundry against the patched revm and compilers
 

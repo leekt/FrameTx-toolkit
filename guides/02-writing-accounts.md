@@ -89,9 +89,8 @@ implements; no native verification charge or signer identity exists. See
 ## The opcodes
 
 Stack is listed **top first**, matching the spec's tables and the order you write arguments
-in Yul. `APPROVE` through `SIGDATACOPY` are the pinned upstream EIP-8141 surface.
-The `0xb6`-`0xb9` rows are the toolkit's non-normative tooling-fixture profile, not additions
-to the transaction encoding in the normative spec body.
+in Yul. `APPROVE` through `SIGDATACOPY` are EIP-8141; `TXTRACE` and `EVENTDATACOPY` are
+EIP-7906; `SETCODEFROM` is EIP-8298.
 
 | Opcode | Byte | Builtin | Stack | Returns |
 |---|---|---|---|---|
@@ -102,10 +101,9 @@ to the transaction encoding in the normative spec body.
 | `FRAMEPARAM` | `0xb3` | `frameparam` | frameIndex, param | value |
 | `SIGPARAM` | `0xb4` | `sigparam` | signatureIndex, param | value |
 | `SIGDATACOPY` | `0xb5` | `sigdatacopy` | memOffset, dataOffset, length, signatureIndex | — |
-| `RECENTROOTREFLOAD` | `0xb6` | `recentrootrefload` | field, referenceIndex | value |
-| `TXTRACE` | `0xb7` | `txtrace` | index, param | value |
-| `TXDIFF` | `0xb8` | `txdiff` | param, address, in3 | value |
-| `EVENTDATACOPY` | `0xb9` | `eventdatacopy` | eventIndex, memOffset, dataOffset, length | — |
+| `TXTRACE` | `0xb6` | `txtrace` | param, in2 | value |
+| `EVENTDATACOPY` | `0xb7` | `eventdatacopy` | eventIndex, memOffset, dataOffset, length | — |
+| `SETCODEFROM` | `0xa7` | `setcodefrom` | source | success |
 
 > **`approvetx`, not `approve`.** The spec calls the opcode `APPROVE`, but `approve` is the
 > ERC-20 method name and appears in a large share of deployed Solidity. Reserving it as a
@@ -115,17 +113,19 @@ to the transaction encoding in the normative spec body.
 ### Parameter tables
 
 Normative `TXPARAM`: `0x00` tx type · `0x01` scalar wire `nonce` · `0x02` sender ·
-`0x03`-`0x05` `fees` fields · `0x06` max cost · `0x07` blob count · `0x08` **canonical
-signature hash** · `0x09` frame count · `0x0A` current frame index · `0x0B` signature
-count · `0x0C` state gas left in the current frame. All other selectors are undefined and
-exceptional-halt.
+`0x03` max_priority_fee_per_gas · `0x04` max_fee (the whole wei budget) · `0x07` blob count ·
+`0x08` **canonical signature hash** · `0x09` frame count · `0x0A` current frame index ·
+`0x0B` signature count · `0x0C` state gas left in the current frame. EIP-8250 adds `0x0D`
+legacy nonce · `0x0E` key count · `0x0F` keys hash · `0x10` first key (0, `keccak256(bytes32(0))`
+and 0 for the legacy `nonce_keys = []`). All other selectors, including the removed `0x05`
+and `0x06`, are undefined and exceptional-halt.
 
 `FRAMEPARAM`: `0x00` resolved_target · `0x01` limits.execution · `0x02` mode · `0x03`
 flags · `0x04` len(data) · `0x05` status (halts for the current or a later frame) · `0x06`
 allowed_scope · `0x07` atomic_batch · `0x08` value · `0x09` limits.state · `0x0A`
 gas_used.execution and `0x0B` gas_used.state (both halt for the current or a later frame).
-Modes `0`-`2` are the normative `DEFAULT`, `VERIFY`, and `SENDER` values; mode `3`
-(`POST_TX`) exists only in the fixture profile described below.
+Modes are `0` DEFAULT, `1` VERIFY, `2` SENDER, `3` ASSERT (EIP-7906) and `4` DEP_VERIFY
+(EIP-8288, data is 96-byte `(scheme, data_hash, vk_hash)` triples).
 
 `SIGPARAM`: `0x00` resolved_signer · `0x01` scheme · `0x02` msg · `0x03` len(signature)
 (ARBITRARY entries only; protocol-validated schemes halt).
@@ -135,55 +135,15 @@ Modes `0`-`2` are the normative `DEFAULT`, `VERIFY`, and `SENDER` values; mode `
 standalone Yul can emit it as
 `verbatim_4i_0o(hex"b5", memOffset, dataOffset, length, sigIdx)`.
 
-The rest of this subsection describes only the non-normative fixture profile.
+`TXTRACE` and `EVENTDATACOPY` are valid only in an ASSERT frame and follow EIP-7906:
+`TXTRACE` takes `param` on top (`0x00`-`0x1A`, covering balance, storage, code-hash and nonce
+diffs, events, gas pre-charge and payer) and costs a flat 100 gas. `EVENTDATACOPY` has strict
+source bounds and halts instead of zero-filling. The toolkit does not build the trace from
+execution; tests supply it through `setFrameTx` (see
+[spec/TOOLKIT-FIXTURES.md](../spec/TOOLKIT-FIXTURES.md)).
 
-`RECENTROOTREFLOAD`: `0x00` source id · `0x01` consensus slot · `0x02` opaque root. It costs
-3 gas. An undefined field or out-of-bounds supplied reference index exceptional-halts. The
-fixture does not verify roots or define their wire encoding.
-
-`TXTRACE` costs a provisional flat 100 gas and is valid only in the current `POST_TX` frame
-(`mode == 3`). Its `index` is a global index into the relevant supplied trace vector:
-
-| Param | Result |
-|---|---|
-| `0x00` | Balance-diff count (`index` must be zero) |
-| `0x01` | Storage-diff count (`index` must be zero) |
-| `0x02` | Deployed-contract count (`index` must be zero) |
-| `0x03` / `0x04` / `0x05` | Balance entry account / before / after |
-| `0x06` / `0x07` / `0x08` / `0x09` | Storage entry account / key / before / after |
-| `0x0A` / `0x0B` | Deployed account / current code hash |
-| `0x0C` | Event count (`index` must be zero) |
-| `0x0D` / `0x0E` | Event emitter / topic count |
-| `0x0F` / `0x10` / `0x11` / `0x12` | Event topic 0 / 1 / 2 / 3 |
-| `0x13` | Event data length |
-| `0x14` / `0x15` | Gas pre-charge / gas payer (`index` must be zero) |
-
-`TXDIFF` is also `POST_TX`-only. Its provisional 100 gas is the warm total. Direct storage,
-balance, and code-hash selectors access live host state on both supplied-diff hits and misses;
-only the applicable EIP-2929 cold premium is added when that access is cold. The address-local
-count selectors require `in3 == 0`; the index selectors take an address-local index and return
-its global `TXTRACE` index:
-
-| Param | `in3` | Result |
-|---|---|---|
-| `0x00` / `0x01` | Storage key | Storage value before / after |
-| `0x02` / `0x03` | Zero | Account balance before / after |
-| `0x04` / `0x05` | Zero | Account code hash before / after |
-| `0x06` | Zero | Storage-diff count for address |
-| `0x07` | Local storage index | Global storage-diff index |
-| `0x08` | Zero | Event count for emitter |
-| `0x09` | Local event index | Global event index |
-| `0x0A` | Zero | Change flags: nonce `0x1`, balance `0x2`, storage `0x4`, code hash `0x8` |
-
-`EVENTDATACOPY` is `POST_TX`-only. It costs 3 plus 3 per copied word and memory expansion,
-and has strict source bounds: `dataOffset + length` must not exceed the selected event's data
-length. It exceptional-halts instead of zero-filling an overrun.
-
-On stock solc, standalone Yul can emit the four fixture-profile opcodes as
-`verbatim_2i_1o(hex"b6", field, referenceIndex)`,
-`verbatim_2i_1o(hex"b7", index, param)`,
-`verbatim_3i_1o(hex"b8", param, account, in3)` and
-`verbatim_4i_0o(hex"b9", eventIndex, memOffset, dataOffset, length)`.
+`SETCODEFROM` adopts another account's deployed code for the executing account, written when
+the top-level frame ends successfully. It executes only on Anvil with `--enable-eip8298`.
 
 Rather than remembering operand orders, Solidity accounts can use
 [`contracts/src/frame/FrameTxLib.sol`](../contracts/src/frame/FrameTxLib.sol), which wraps

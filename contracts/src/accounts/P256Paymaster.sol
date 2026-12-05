@@ -42,8 +42,9 @@ contract P256Paymaster {
         if (!FrameTxLib.signedThisTx(signatureIndex)) revert NoTrustedSignature();
         if (FrameTxLib.sigSigner(signatureIndex) != sponsorSigner) revert NoTrustedSignature();
 
-        uint256 maxCost = FrameTxLib.maxCost();
-        if (maxCost > maxSponsoredCost) revert CostTooHigh(maxCost);
+        // `max_fee` bounds what APPROVE PAYMENT collects.
+        uint256 maxFee = FrameTxLib.maxFee();
+        if (maxFee > maxSponsoredCost) revert CostTooHigh(maxFee);
 
         // A third-party paymaster must be a dedicated `pay` frame. Requiring
         // the exact scope avoids accepting a frame that also advertises an

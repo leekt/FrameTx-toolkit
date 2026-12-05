@@ -95,10 +95,10 @@ contract SponsoringPaymaster {
         // invalid at the protocol level, so 0 is unambiguous.)
         if (!FrameTxLib.signedThisTx(sigIndex)) revert NotCanonicalSigHash();
 
-        // Belt and braces: the sig hash already commits to max_fee_per_gas and
-        // to every frame's gas_limit, so max_cost is implicitly signed. This
-        // cap bounds the damage from a mis-signed or over-generous approval.
-        uint256 maxCost = FrameTxLib.maxCost();
+        // Belt and braces: the sig hash already commits to max_fee, which
+        // bounds the max_cost APPROVE collects. This cap bounds the damage
+        // from a mis-signed or over-generous approval.
+        uint256 maxCost = FrameTxLib.maxFee();
         if (maxCost > maxSponsoredCost) revert CostTooHigh(maxCost);
 
         // SCOPE_PAYMENT, not SCOPE_BOTH: EXECUTION is only legal when

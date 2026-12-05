@@ -1,8 +1,8 @@
 {
-  "checked_at": "2026-09-16",
+  "checked_at": "2026-12-05",
   "repository": "ethereum/EIPs",
-  "revision": "90194cfa32915fc8a4ba5b7eea783774c2182b7f",
-  "forkcast_revision": "ccfe45542b0753d3c7fd2c4a59411febeb883ac8",
+  "revision": "2531ce094ea203db1999382143aa12b081b524e1",
+  "forkcast_revision": "94bba22de4ee2a6f6a068020853f38d9d4b10b7f",
   "eips": [
     {
       "eip": 2,
@@ -72,7 +72,7 @@
     {
       "eip": 2780,
       "role": "dependency",
-      "sha256": "35f36f375a80612b8a9911e8c04b2ab4ec7f4e438e7d4dc83957e0372459ec85"
+      "sha256": "1c6b65ea16676301a01f277aa28875f34677cd65e4cc834b26c2802940329a3b"
     },
     {
       "eip": 2929,
@@ -142,12 +142,12 @@
     {
       "eip": 7708,
       "role": "dependency",
-      "sha256": "417b7de3542615cd31d7c746bd47e0b1bb74c3f50d038da1a12aa377d4641bfb"
+      "sha256": "95856501ff4103783d792505ee90a6cacfcdbe95c7fb452992fb82258358ca74"
     },
     {
       "eip": 7778,
       "role": "dependency",
-      "sha256": "cc2e8642ee0e3f1e6d59c9652f49db944101f97f8e39ad501f0615ac6969f839"
+      "sha256": "4be38cd987afd0c0106622316f925ccfd50f98ee62110e5efa8a9d3d9fb36592"
     },
     {
       "eip": 7825,
@@ -157,17 +157,17 @@
     {
       "eip": 7843,
       "role": "dependency",
-      "sha256": "a0fdb59f271da0aa18d518ca8b0aa3b4177dda89d6b086f2396e8f09fcf323a5"
+      "sha256": "6b4500f8aa5a97009258831476efa1de89c4b1c0dfce760b6ccd9a75a415e470"
     },
     {
       "eip": 7906,
       "role": "proposal",
-      "sha256": "87b555611b48b1910654a9e5625755b80ecd7f6819a411d86d1da94c5e4829fd"
+      "sha256": "fcde21b02c0c7c04b9e787fbfb5bc33e9fa3cbef419b53b47d979a7451777fea"
     },
     {
       "eip": 7928,
       "role": "dependency",
-      "sha256": "432c4e608dc73647a5db21156163ff03252786fa6d09f306721e847b1e5fae0b"
+      "sha256": "25223268422484e8d6eb527266ba0d9b1a95c62480567f940ecacb77a429b8a2"
     },
     {
       "eip": 7951,
@@ -177,52 +177,57 @@
     {
       "eip": 7976,
       "role": "dependency",
-      "sha256": "b583f02f9a14b74a0a13bbb0a6e3e150dbf996f04421ad3b9b8495cfeb0d67ae"
+      "sha256": "e8ca247a5565f78af284f1211f3e24d37813f892b73058c79c53562914204859"
     },
     {
       "eip": 7997,
       "role": "proposal",
-      "sha256": "169eaf090b5fc4db8ac7c6cc3f1ac8ed427a611a3df3428dc405ef8c61ad1baa"
+      "sha256": "c454afea7bd639f410a369bf196f404f39c3f79a8d57db20c8c09829d63a99fb"
     },
     {
       "eip": 8037,
       "role": "dependency",
-      "sha256": "87b868b2839c0c801d9dbc598b45d1d2156533096c606a35ba5bdafdfa2f0e81"
+      "sha256": "507571f4cf33c2f6eb782c7286a47da3d346b43b59e3fbd9047c4f9aa7c4a76a"
     },
     {
       "eip": 8038,
       "role": "dependency",
-      "sha256": "c63a91a3a48d4d22fbba1ca66dcea86d813126c010d0c37079af0609dba3fa79"
+      "sha256": "efa4bc1f7aba5272022b1278d784e77bfe336282db400164279592015148d864"
     },
     {
       "eip": 8141,
       "role": "proposal",
-      "sha256": "9692a2da8903559952090bf4f529fdc8bf49cb4ddb4d1779498867600e945195"
+      "sha256": "1c0fe44b0829f587a20c2e7575b55498f579a17b92d683bb73be94395ea16639"
     },
     {
       "eip": 8151,
       "role": "proposal",
-      "sha256": "47ee87b138dc90eb82089da1dd7cd2bd9ca0e9252487b44b9757f3aae4da2e6e"
+      "sha256": "1e3e93955e86fb29b729385f1a8925663a5f016fd5e9f7d7a78ce481b3a65c80"
     },
     {
       "eip": 8246,
       "role": "dependency",
-      "sha256": "775619a4a5ea8b3b73eae4e1aeaff699930705f0312d91001dc7c4cb5ea4dbf5"
+      "sha256": "43675914e9dc7622917dd9558b5a93284fc9819e85dfda6b18fe7d92af11dec7"
     },
     {
       "eip": 8250,
       "role": "proposal",
-      "sha256": "27e5699a63a1866efee5ecca27a3c5c32d41a0e4bccafa686fd38e2fd420f891"
+      "sha256": "61520c09dd0ed4c03bb8ba768a0d375a230b8d9dddfb927ed98695043a7da9ae"
     },
     {
       "eip": 8272,
       "role": "proposal",
-      "sha256": "82419d7e5c094b03539e4c7d1da91f4a117cce7a95d147b8776f8e0c668471f1"
+      "sha256": "fb5856ab7b99fdc5fb8f22aed5b1a0aad61e5fcbab26c5779ea857d41c8a10ae"
+    },
+    {
+      "eip": 8288,
+      "role": "proposal",
+      "sha256": "4dd6e8ebc8abd64e615b4ff8e59ab4e09a13a2e3d18b090f9d3ea24735031c8f"
     },
     {
       "eip": 8298,
       "role": "proposal",
-      "sha256": "cd8ad148f767f7ccdaa941cc34cffec2743420054c66214c1f3cfc645c7dbbdb"
+      "sha256": "20797da6110a85c745e222167d3e9e12287a3668c79576ae1da091187c7c43ae"
     }
   ]
 }

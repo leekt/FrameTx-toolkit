@@ -117,7 +117,7 @@ contract P256PaymasterTest is PaymasterTestSuite {
             stateGasUsed: 0
         });
         ctx.signatures = signatures;
-        ctx.maxCost = maxCost;
+        ctx.maxFee = maxCost;
         ctx.approvableScopes = scope;
     }
 

@@ -8,10 +8,10 @@ import {Test} from "forge-std/Test.sol";
 /// They live in the patched Foundry (`leekt/foundry`) but are not yet in a
 /// published `forge-std`, so tests declare the interface against `vm`'s address.
 /// `setFrameTx` copies every value supplied by the test; it does not derive or
-/// validate the non-normative recent-root, POST_TX, or trace fields.
+/// validate the EIP-7906 trace fields.
 interface IFrameVm {
     struct FrameTxFrame {
-        /// Normative: 0 DEFAULT, 1 VERIFY, 2 SENDER. Fixture-only: 3 POST_TX.
+        /// 0 DEFAULT, 1 VERIFY, 2 SENDER, 3 ASSERT (EIP-7906), 4 DEP_VERIFY (EIP-8288).
         uint8 mode;
         /// Low two bits are the approval scope.
         uint8 flags;
@@ -40,13 +40,6 @@ interface IFrameVm {
         bytes signature;
     }
 
-    /// Host-supplied non-normative tooling-fixture data; not verified here.
-    struct FrameTxRecentRootReference {
-        bytes32 sourceId;
-        uint64 slot;
-        bytes32 root;
-    }
-
     struct FrameTxBalanceDiff {
         address account;
         uint256 balanceBefore;
@@ -60,16 +53,16 @@ interface IFrameVm {
         uint256 valueAfter;
     }
 
-    struct FrameTxDeployedContract {
+    struct FrameTxCodeDiff {
         address account;
-        bytes32 codeHash;
-    }
-
-    struct FrameTxAccountDiff {
-        address account;
-        bool nonceChanged;
         bytes32 codeHashBefore;
         bytes32 codeHashAfter;
+    }
+
+    struct FrameTxNonceDiff {
+        address account;
+        uint64 nonceBefore;
+        uint64 nonceAfter;
     }
 
     struct FrameTxEvent {
@@ -78,12 +71,12 @@ interface IFrameVm {
         bytes data;
     }
 
-    /// Host-supplied non-normative POST_TX tooling-fixture trace.
+    /// Host-supplied EIP-7906 trace, read by TXTRACE in an ASSERT frame.
     struct FrameTxTrace {
         FrameTxBalanceDiff[] balanceDiffs;
         FrameTxStorageDiff[] storageDiffs;
-        FrameTxDeployedContract[] deployedContracts;
-        FrameTxAccountDiff[] accountDiffs;
+        FrameTxCodeDiff[] codeDiffs;
+        FrameTxNonceDiff[] nonceDiffs;
         FrameTxEvent[] events;
         uint256 gasPreCharge;
         address gasPayer;
@@ -97,17 +90,16 @@ interface IFrameVm {
         uint64 stateGasLeft;
         /// Canonical EIP-8141 signature hash; supplied rather than derived by the cheatcode.
         bytes32 sigHash;
-        uint256 maxCost;
         uint256 maxPriorityFeePerGas;
-        uint256 maxFeePerGas;
-        uint256 maxFeePerBlobGas;
+        /// TXPARAM 0x04: the whole fee budget in wei.
+        uint256 maxFee;
+        /// GASPRICE.
+        uint256 gasPrice;
         uint64 blobCount;
         uint64 frameIndex;
         FrameTxFrame[] frames;
         FrameTxSignature[] signatures;
-        /// Host-supplied non-normative fixture data for RECENTROOTREFLOAD (0xB6).
-        FrameTxRecentRootReference[] recentRootReferences;
-        /// Host-supplied non-normative fixture data for B7-B9.
+        /// EIP-7906 trace for TXTRACE (0xB6) and EVENTDATACOPY (0xB7).
         FrameTxTrace trace;
         /// Scopes APPROVE may grant, mirroring `frame.flags & 0x3`.
         uint64 approvableScopes;
@@ -133,11 +125,12 @@ abstract contract FrameTest is Test {
     uint64 internal constant SCOPE_EXECUTION = 2;
     uint64 internal constant SCOPE_BOTH = 3;
 
-    /// Normative frame modes plus the non-normative fixture MODE_POST_TX.
+    /// Frame modes: EIP-8141, EIP-7906 ASSERT, EIP-8288 DEP_VERIFY.
     uint8 internal constant MODE_DEFAULT = 0;
     uint8 internal constant MODE_VERIFY = 1;
     uint8 internal constant MODE_SENDER = 2;
-    uint8 internal constant MODE_POST_TX = 3;
+    uint8 internal constant MODE_ASSERT = 3;
+    uint8 internal constant MODE_DEP_VERIFY = 4;
 
     // Installs an account's compiled runtime from forge's own artifacts: the
     // frame contracts are compiled natively by the patched forge under the
@@ -170,12 +163,12 @@ abstract contract FrameTest is Test {
         require(account != address(0), string.concat("deploy failed for ", name));
     }
 
-    /// Fully initialized empty host-supplied POST_TX tooling-fixture trace.
+    /// Fully initialized empty EIP-7906 trace.
     function emptyTrace() internal pure returns (IFrameVm.FrameTxTrace memory trace) {
         trace.balanceDiffs = new IFrameVm.FrameTxBalanceDiff[](0);
         trace.storageDiffs = new IFrameVm.FrameTxStorageDiff[](0);
-        trace.deployedContracts = new IFrameVm.FrameTxDeployedContract[](0);
-        trace.accountDiffs = new IFrameVm.FrameTxAccountDiff[](0);
+        trace.codeDiffs = new IFrameVm.FrameTxCodeDiff[](0);
+        trace.nonceDiffs = new IFrameVm.FrameTxNonceDiff[](0);
         trace.events = new IFrameVm.FrameTxEvent[](0);
     }
 
@@ -203,15 +196,13 @@ abstract contract FrameTest is Test {
             nonce: 0,
             stateGasLeft: 0,
             sigHash: sigHash,
-            maxCost: 0,
             maxPriorityFeePerGas: 0,
-            maxFeePerGas: 0,
-            maxFeePerBlobGas: 0,
+            maxFee: 0,
+            gasPrice: 0,
             blobCount: 0,
             frameIndex: 0,
             frames: frames,
             signatures: new IFrameVm.FrameTxSignature[](0),
-            recentRootReferences: new IFrameVm.FrameTxRecentRootReference[](0),
             trace: emptyTrace(),
             approvableScopes: approvableScopes
         });

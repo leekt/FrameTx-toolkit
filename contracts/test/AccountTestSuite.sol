@@ -223,7 +223,7 @@ abstract contract AccountTestSuite is FrameTest {
         ctx.frames[0] = verifyFrame(account, SCOPE_BOTH, accountCallData, 0);
         ctx.frames[1] = senderFrame();
         (ctx.signatures,) = conformanceSignatures();
-        ctx.maxCost = SUITE_MAX_COST;
+        ctx.maxFee = SUITE_MAX_COST;
         ctx.approvableScopes = SCOPE_BOTH;
     }
 
@@ -247,7 +247,7 @@ abstract contract AccountTestSuite is FrameTest {
         // Signature zero documents the later pay frame's own authorization; it
         // remains unselected by, and untrusted by, the account under test.
         ctx.signatures[0] = secpSig(accountSuitePaymasterSigner());
-        ctx.maxCost = SUITE_MAX_COST;
+        ctx.maxFee = SUITE_MAX_COST;
         ctx.approvableScopes = SCOPE_EXECUTION;
     }
 
@@ -269,7 +269,7 @@ abstract contract AccountTestSuite is FrameTest {
         // Make the already-successful sender VERIFY frame internally coherent.
         // This entry is not selected by the subject account's payment frame.
         ctx.signatures[0] = secpSig(otherSender);
-        ctx.maxCost = SUITE_MAX_COST;
+        ctx.maxFee = SUITE_MAX_COST;
         ctx.approvableScopes = SCOPE_PAYMENT;
     }
 

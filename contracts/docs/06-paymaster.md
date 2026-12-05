@@ -21,8 +21,8 @@ its `pay` frame runs it:
    `sponsorSigner`.
 3. Calls `FrameTxLib.signedThisTx(sigIndex)` and requires the entry to sign
    `compute_sig_hash(tx)` rather than an explicit digest.
-4. Calls `FrameTxLib.maxCost()` (`TXPARAM 0x06`) and refuses to sponsor above
-   `maxSponsoredCost`.
+4. Calls `FrameTxLib.maxFee()` (`TXPARAM 0x04`), an upper bound of `max_cost`, and refuses
+   to sponsor above `maxSponsoredCost`.
 5. Calls `FrameTxLib.approve(FrameTxLib.SCOPE_PAYMENT)`, PAYMENT scope only.
 
 **It does not run `ecrecover`.** The protocol verifies every supported native entry against
@@ -126,13 +126,13 @@ ordinary transaction.
 ## Charging and refunds
 
 `APPROVE(APPROVE_PAYMENT)` collects the transaction's **`max_cost` up front** from the
-paymaster — the full `TXPARAM(0x06)` figure, computed at `max_fee_per_gas` with every
-frame's whole gas limit consumed, plus intrinsic and signature-verification cost. If the
+paymaster: `max_gas * base_fee + blob_fee + min(max_priority_fee * max_gas, max_fee - required)`,
+which is never more than the signed `max_fee`. If the
 paymaster's balance is short at that instant, the frame reverts and the transaction is
 invalid.
 
-After all frames execute, the spec computes `payer_refund = max_cost - charged_fee` and
-returns it to the payer, i.e. to this contract. So the paymaster's working capital must
+After all frames execute, the base fee is burned, the coinbase receives
+`min(max_priority_fee * gas_used, max_cost - base_fee_paid)`, and the remainder returns to the payer, i.e. to this contract. So the paymaster's working capital must
 cover the *worst case* of every in-flight transaction, not the expected cost. The
 `maxSponsoredCost` cap is what keeps a single generous `gas_limit` from locking up the
 whole balance. `receive()` exists so the balance can be topped up by a plain transfer; the

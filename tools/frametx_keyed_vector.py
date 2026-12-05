@@ -2,11 +2,11 @@
 """Independent RLP encoder for the EIP-8250 frame-transaction
 envelope, used to pin `foundry-primitives`' `KEYED_RAW` golden vector.
 
-Current EIP-8250 payload, pinned on 2026-09-15. Pure Python, no keccak:
+Current EIP-8250 payload, pinned on 2026-12-05 (ethereum/EIPs@2531ce09). Pure Python, no keccak:
 it produces the raw bytes; Rust tests check signing and transaction hashing.
 
   raw = 0x06 || rlp([chain_id, nonce_keys, nonce_seq, sender, frames, signatures,
-                     [max_priority_fee, max_fee, max_blob_fee], blob_hashes])
+                     [max_fee, max_priority_fee_per_gas], blob_hashes])
   frame     = [mode, flags, target_or_empty, [execution, state], value, data]
   signature = [scheme, signer, msg, signature_bytes]
 """
@@ -39,7 +39,7 @@ def signature(scheme, signer, msg, sig):
     return rlp_list([rlp_int(scheme), rlp_bytes(signer), rlp_bytes(msg), rlp_bytes(sig)])
 
 def envelope(chain_id, nonce_keys, nonce_seq, sender, frames, signatures,
-             max_priority_fee, max_fee, max_blob_fee, blob_hashes):
+             max_fee, max_priority_fee_per_gas, blob_hashes):
     return bytes([0x06]) + rlp_list([
         rlp_int(chain_id),
         rlp_list([rlp_int(k) for k in nonce_keys]),
@@ -47,7 +47,7 @@ def envelope(chain_id, nonce_keys, nonce_seq, sender, frames, signatures,
         rlp_bytes(sender),
         rlp_list(frames),
         rlp_list(signatures),
-        rlp_list([rlp_int(max_priority_fee), rlp_int(max_fee), rlp_int(max_blob_fee)]),
+        rlp_list([rlp_int(max_fee), rlp_int(max_priority_fee_per_gas)]),
         rlp_list([rlp_bytes(h) for h in blob_hashes]),
     ])
 
@@ -63,9 +63,8 @@ if __name__ == "__main__":
             frame(2, 0, bytes([0x22]) * 20, 21_000, 200_000, 1_000, b""),
         ],
         signatures=[signature(1, b"", b"", bytes([0xAB]) * 65)],
-        max_priority_fee=1_000_000_000,
-        max_fee=2_000_000_000,
-        max_blob_fee=0,
+        max_fee=10**15,
+        max_priority_fee_per_gas=1_000_000_000,
         blob_hashes=[],
     )
     print(raw.hex())

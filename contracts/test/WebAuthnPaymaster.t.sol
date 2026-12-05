@@ -189,7 +189,7 @@ contract WebAuthnPaymasterTest is PaymasterTestSuite {
         });
         ctx.signatures = new IFrameVm.FrameTxSignature[](1);
         ctx.signatures[0] = signature;
-        ctx.maxCost = maxCost;
+        ctx.maxFee = maxCost;
         ctx.approvableScopes = scope;
     }
 

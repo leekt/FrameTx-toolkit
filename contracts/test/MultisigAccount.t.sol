@@ -250,7 +250,7 @@ contract MultisigAccountTest is AccountTestSuite {
         ctx.frames[1] = verifyFrame(OWNER_B, SCOPE_PAYMENT, "", 0);
         ctx.frames[2] = senderFrame();
         ctx.signatures = sigs;
-        ctx.maxCost = SUITE_MAX_COST;
+        ctx.maxFee = SUITE_MAX_COST;
         ctx.approvableScopes = SCOPE_EXECUTION;
         vm.deal(OWNER_B, SUITE_MAX_COST);
 

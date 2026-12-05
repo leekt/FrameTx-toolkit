@@ -12,17 +12,12 @@ interface IHarness {
     function firstNonceKey() external view returns (uint256);
     function txSender() external view returns (address);
     function maxPriorityFeePerGas() external view returns (uint256);
-    function maxFeePerGas() external view returns (uint256);
-    function maxFeePerBlobGas() external view returns (uint256);
-    function maxCost() external view returns (uint256);
+    function maxFee() external view returns (uint256);
     function blobCount() external view returns (uint256);
     function sigHash() external view returns (bytes32);
     function frameCount() external view returns (uint256);
     function currentFrameIndex() external view returns (uint256);
     function signatureCount() external view returns (uint256);
-    function recentRootSourceId(uint256 i) external view returns (bytes32);
-    function recentRootSlot(uint256 i) external view returns (uint256);
-    function recentRoot(uint256 i) external view returns (bytes32);
     function frameTarget(uint256 i) external view returns (address);
     function frameGasLimit(uint256 i) external view returns (uint256);
     function stateGasLeft() external view returns (uint256);
@@ -56,7 +51,8 @@ interface IHarness {
     function sigData(uint256 i) external view returns (bytes memory);
     function traceBalanceDiffCount() external view returns (uint256);
     function traceStorageDiffCount() external view returns (uint256);
-    function traceDeploymentCount() external view returns (uint256);
+    function traceCodeDiffCount() external view returns (uint256);
+    function traceNonceDiffCount() external view returns (uint256);
     function traceBalanceAccount(uint256 i) external view returns (address);
     function traceBalanceBefore(uint256 i) external view returns (uint256);
     function traceBalanceAfter(uint256 i) external view returns (uint256);
@@ -64,8 +60,12 @@ interface IHarness {
     function traceStorageKey(uint256 i) external view returns (uint256);
     function traceStorageBefore(uint256 i) external view returns (uint256);
     function traceStorageAfter(uint256 i) external view returns (uint256);
-    function traceDeployedAccount(uint256 i) external view returns (address);
-    function traceDeployedCodeHash(uint256 i) external view returns (bytes32);
+    function traceCodeAccount(uint256 i) external view returns (address);
+    function traceCodeHashBefore(uint256 i) external view returns (bytes32);
+    function traceCodeHashAfter(uint256 i) external view returns (bytes32);
+    function traceNonceAccount(uint256 i) external view returns (address);
+    function traceNonceBefore(uint256 i) external view returns (uint256);
+    function traceNonceAfter(uint256 i) external view returns (uint256);
     function traceEventCount() external view returns (uint256);
     function traceEventEmitter(uint256 i) external view returns (address);
     function traceEventTopicCount(uint256 i) external view returns (uint256);
@@ -76,25 +76,15 @@ interface IHarness {
     function traceEventDataLength(uint256 i) external view returns (uint256);
     function traceGasPreCharge() external view returns (uint256);
     function traceGasPayer() external view returns (address);
-    function storageValueBefore(address account, uint256 key) external view returns (uint256);
-    function storageValueAfter(address account, uint256 key) external view returns (uint256);
-    function accountBalanceBefore(address account) external view returns (uint256);
-    function accountBalanceAfter(address account) external view returns (uint256);
-    function accountCodeHashBefore(address account) external view returns (bytes32);
-    function accountCodeHashAfter(address account) external view returns (bytes32);
-    function accountStorageDiffCount(address account) external view returns (uint256);
-    function accountStorageDiffIndex(address account, uint256 localIndex)
-        external
-        view
-        returns (uint256);
-    function accountEventCount(address account) external view returns (uint256);
-    function accountEventIndex(address account, uint256 localIndex) external view returns (uint256);
-    function accountDiffFlags(address account) external view returns (uint256);
     function eventDataSlice(uint256 eventIndex, uint256 dataOffset, uint256 length)
         external
         view
         returns (bytes memory);
     function eventData(uint256 eventIndex) external view returns (bytes memory);
+    function dependencyCount(uint256 f) external view returns (uint256);
+    function dependencyScheme(uint256 f, uint256 j) external view returns (uint256);
+    function dependencyDataHash(uint256 f, uint256 j) external view returns (bytes32);
+    function dependencyVkHash(uint256 f, uint256 j) external view returns (bytes32);
     function approve(uint256 scope) external;
     function approveWithData(uint256 scope, bytes calldata data) external;
 }
@@ -115,14 +105,8 @@ contract FrameTxLibTest is FrameTest {
     bytes32 constant OTHER_MSG = keccak256("some other digest");
     address constant TRACE_ACCOUNT_A = address(0x1000);
     address constant TRACE_ACCOUNT_B = address(0x2000);
-    address constant TRACE_DEPLOYED = address(0x3000);
     address constant TRACE_GAS_PAYER = address(0x4000);
 
-    bytes32 constant SOURCE_ID_0 = keccak256("source 0");
-    bytes32 constant SOURCE_ID_1 = keccak256("source 1");
-    bytes32 constant RECENT_ROOT_0 = keccak256("recent root 0");
-    bytes32 constant RECENT_ROOT_1 = keccak256("recent root 1");
-    bytes32 constant DEPLOYED_CODE_HASH = keccak256("deployed code");
     bytes32 constant CODE_HASH_BEFORE = keccak256("code before");
     bytes32 constant CODE_HASH_AFTER = keccak256("code after");
     bytes32 constant TOPIC_0 = keccak256("topic 0");
@@ -154,18 +138,16 @@ contract FrameTxLibTest is FrameTest {
             account: TRACE_ACCOUNT_B, key: 9, valueBefore: 5, valueAfter: 6
         });
 
-        trace.deployedContracts = new IFrameVm.FrameTxDeployedContract[](1);
-        trace.deployedContracts[0] = IFrameVm.FrameTxDeployedContract({
-            account: TRACE_DEPLOYED, codeHash: DEPLOYED_CODE_HASH
+        trace.codeDiffs = new IFrameVm.FrameTxCodeDiff[](1);
+        trace.codeDiffs[0] = IFrameVm.FrameTxCodeDiff({
+            account: TRACE_ACCOUNT_A, codeHashBefore: CODE_HASH_BEFORE, codeHashAfter: CODE_HASH_AFTER
         });
 
-        trace.accountDiffs = new IFrameVm.FrameTxAccountDiff[](1);
-        trace.accountDiffs[0] = IFrameVm.FrameTxAccountDiff({
-            account: TRACE_ACCOUNT_A,
-            nonceChanged: true,
-            codeHashBefore: CODE_HASH_BEFORE,
-            codeHashAfter: CODE_HASH_AFTER
-        });
+        trace.nonceDiffs = new IFrameVm.FrameTxNonceDiff[](2);
+        trace.nonceDiffs[0] =
+            IFrameVm.FrameTxNonceDiff({account: TRACE_ACCOUNT_A, nonceBefore: 3, nonceAfter: 4});
+        trace.nonceDiffs[1] =
+            IFrameVm.FrameTxNonceDiff({account: TRACE_ACCOUNT_B, nonceBefore: 0, nonceAfter: 1});
 
         trace.events = new IFrameVm.FrameTxEvent[](3);
         trace.events[0].emitter = TRACE_ACCOUNT_B;
@@ -190,8 +172,8 @@ contract FrameTxLibTest is FrameTest {
     }
 
     /// Two frames -- frame 0 already succeeded and frame 1 is the current
-    /// fixture-only POST_TX frame -- plus host-supplied recent roots,
-    /// signatures, ordered state diffs, deployments and globally ordered events.
+    /// ASSERT frame -- plus signatures, ordered state diffs and globally
+    /// ordered events.
     function _ctx() internal pure returns (IFrameVm.FrameTx memory ctx) {
         IFrameVm.FrameTxFrame[] memory frames = new IFrameVm.FrameTxFrame[](2);
         frames[0] = IFrameVm.FrameTxFrame({
@@ -207,7 +189,7 @@ contract FrameTxLibTest is FrameTest {
             stateGasUsed: 15_000
         });
         frames[1] = IFrameVm.FrameTxFrame({
-            mode: MODE_POST_TX,
+            mode: MODE_ASSERT,
             // Bit 2 set: part of an atomic batch. Low bits 0: no approvals.
             flags: 0x4,
             target: HARNESS,
@@ -228,28 +210,17 @@ contract FrameTxLibTest is FrameTest {
             scheme: 0, signer: address(0), msgHash: OTHER_MSG, signature: ARB_SIG
         });
 
-        IFrameVm.FrameTxRecentRootReference[] memory recentRoots =
-            new IFrameVm.FrameTxRecentRootReference[](2);
-        recentRoots[0] = IFrameVm.FrameTxRecentRootReference({
-            sourceId: SOURCE_ID_0, slot: 123, root: RECENT_ROOT_0
-        });
-        recentRoots[1] = IFrameVm.FrameTxRecentRootReference({
-            sourceId: SOURCE_ID_1, slot: 456, root: RECENT_ROOT_1
-        });
-
         ctx.sender = address(0xACC0);
         ctx.nonce = 7;
         ctx.stateGasLeft = 25_000;
         ctx.sigHash = SIG_HASH;
-        ctx.maxCost = 1 ether;
+        ctx.maxFee = 1 ether;
         ctx.maxPriorityFeePerGas = 2 gwei;
-        ctx.maxFeePerGas = 30 gwei;
-        ctx.maxFeePerBlobGas = 4 gwei;
+        ctx.gasPrice = 30 gwei;
         ctx.blobCount = 3;
         ctx.frameIndex = 1;
         ctx.frames = frames;
         ctx.signatures = sigs;
-        ctx.recentRootReferences = recentRoots;
         ctx.trace = _trace();
         ctx.approvableScopes = SCOPE_BOTH;
     }
@@ -269,28 +240,19 @@ contract FrameTxLibTest is FrameTest {
         assertEq(h.txType(), 0x06, "txType");
         assertEq(h.txNonce(), 7, "nonce");
         assertEq(h.legacyNonce(), 7, "pre-state legacy nonce");
-        assertEq(h.nonceKeyCount(), 1, "baseline key count");
-        assertEq(
-            h.nonceKeysHash(), keccak256(abi.encode(uint256(1), uint256(0))), "baseline keys hash"
-        );
-        assertEq(h.firstNonceKey(), 0, "baseline key");
+        // `nonce_keys == []`: the legacy account nonce.
+        assertEq(h.nonceKeyCount(), 0, "legacy key count");
+        assertEq(h.nonceKeysHash(), keccak256(abi.encode(uint256(0))), "empty keys hash");
+        assertEq(h.firstNonceKey(), 0, "no first key");
         assertEq(h.txSender(), address(0xACC0), "sender");
         assertEq(h.maxPriorityFeePerGas(), 2 gwei, "maxPriorityFeePerGas");
-        assertEq(h.maxFeePerGas(), 30 gwei, "maxFeePerGas");
-        assertEq(h.maxFeePerBlobGas(), 4 gwei, "maxFeePerBlobGas");
-        assertEq(h.maxCost(), 1 ether, "maxCost");
+        assertEq(h.maxFee(), 1 ether, "maxFee");
         assertEq(h.blobCount(), 3, "blobCount");
         assertEq(h.sigHash(), SIG_HASH, "sigHash");
         assertEq(h.frameCount(), 2, "frameCount");
         assertEq(h.currentFrameIndex(), 1, "currentFrameIndex");
         assertEq(h.signatureCount(), 2, "signatureCount");
         assertEq(h.stateGasLeft(), 25_000, "stateGasLeft");
-    }
-
-    function test_recentRootReferences() public inFrame {
-        assertEq(h.recentRootSourceId(1), SOURCE_ID_1, "recent-root source id");
-        assertEq(h.recentRootSlot(1), 456, "recent-root slot");
-        assertEq(h.recentRoot(1), RECENT_ROOT_1, "recent root");
     }
 
     function test_frameScope() public inFrame {
@@ -302,7 +264,7 @@ contract FrameTxLibTest is FrameTest {
         assertFalse(h.frameIsAtomicBatch(0), "frame 0 not atomic");
 
         assertEq(h.frameTarget(1), HARNESS, "frame 1 target");
-        assertEq(h.frameMode(1), MODE_POST_TX, "frame 1 mode POST_TX");
+        assertEq(h.frameMode(1), MODE_ASSERT, "frame 1 mode ASSERT");
         assertEq(h.frameGasLimit(1), 500_000, "frame 1 execution gas limit");
         assertEq(h.frameStateGasLimit(0), 20_000, "frame 0 state gas limit");
         assertEq(h.frameStateGasLimit(1), 30_000, "frame 1 state gas limit");
@@ -340,7 +302,7 @@ contract FrameTxLibTest is FrameTest {
     /// big-endian deadline read back from the left-aligned FRAMEDATALOAD word.
     function test_expiryFrame() public {
         IFrameVm.FrameTx memory ctx = _ctx();
-        ctx.frames[0].target = address(0x8141);
+        ctx.frames[0].target = 0x81413f0cF12e9b6a49B1D0439E081c577D57FfFf;
         ctx.frames[0].data = abi.encodePacked(uint64(1_234_567_890));
         fvm.setFrameTx(ctx);
         assertTrue(h.isExpiryFrame(0), "frame 0 is the expiry frame");
@@ -350,7 +312,7 @@ contract FrameTxLibTest is FrameTest {
     }
 
     function test_nonExpiryFrameNotRecognised() public inFrame {
-        // Frame 0 is a VERIFY frame, but targets the account, not 0x8141.
+        // Frame 0 is a VERIFY frame, but targets the account, not EXPIRY_VERIFIER.
         assertFalse(h.isExpiryFrame(0), "ordinary VERIFY frame is not an expiry frame");
     }
 
@@ -378,10 +340,11 @@ contract FrameTxLibTest is FrameTest {
         );
     }
 
-    function test_txTraceBalanceStorageAndDeployments() public inFrame {
+    function test_txTraceBalanceStorageCodeAndNonces() public inFrame {
         assertEq(h.traceBalanceDiffCount(), 2, "balance diff count");
         assertEq(h.traceStorageDiffCount(), 3, "storage diff count");
-        assertEq(h.traceDeploymentCount(), 1, "deployment count");
+        assertEq(h.traceCodeDiffCount(), 1, "code diff count");
+        assertEq(h.traceNonceDiffCount(), 2, "nonce diff count");
 
         assertEq(h.traceBalanceAccount(1), TRACE_ACCOUNT_B, "balance account");
         assertEq(h.traceBalanceBefore(1), 20, "balance before");
@@ -392,8 +355,13 @@ contract FrameTxLibTest is FrameTest {
         assertEq(h.traceStorageBefore(2), 5, "storage before");
         assertEq(h.traceStorageAfter(2), 6, "storage after");
 
-        assertEq(h.traceDeployedAccount(0), TRACE_DEPLOYED, "deployed account");
-        assertEq(h.traceDeployedCodeHash(0), DEPLOYED_CODE_HASH, "deployed code hash");
+        assertEq(h.traceCodeAccount(0), TRACE_ACCOUNT_A, "code account");
+        assertEq(h.traceCodeHashBefore(0), CODE_HASH_BEFORE, "code hash before");
+        assertEq(h.traceCodeHashAfter(0), CODE_HASH_AFTER, "code hash after");
+
+        assertEq(h.traceNonceAccount(1), TRACE_ACCOUNT_B, "nonce account");
+        assertEq(h.traceNonceBefore(1), 0, "nonce before");
+        assertEq(h.traceNonceAfter(1), 1, "nonce after");
     }
 
     function test_txTraceEventsAndGas() public inFrame {
@@ -409,30 +377,10 @@ contract FrameTxLibTest is FrameTest {
         assertEq(h.traceGasPayer(), TRACE_GAS_PAYER, "gas payer");
     }
 
-    function test_txDiff() public inFrame {
-        assertEq(h.storageValueBefore(TRACE_ACCOUNT_A, 2), 3, "storage value before");
-        assertEq(h.storageValueAfter(TRACE_ACCOUNT_A, 2), 4, "storage value after");
-        assertEq(h.accountBalanceBefore(TRACE_ACCOUNT_B), 20, "account balance before");
-        assertEq(h.accountBalanceAfter(TRACE_ACCOUNT_B), 25, "account balance after");
-        assertEq(h.accountCodeHashBefore(TRACE_ACCOUNT_A), CODE_HASH_BEFORE, "code hash before");
-        assertEq(h.accountCodeHashAfter(TRACE_ACCOUNT_A), CODE_HASH_AFTER, "code hash after");
-        assertEq(h.accountStorageDiffCount(TRACE_ACCOUNT_A), 2, "account storage count");
-        assertEq(h.accountStorageDiffIndex(TRACE_ACCOUNT_B, 0), 2, "global storage index");
-        assertEq(h.accountEventCount(TRACE_ACCOUNT_B), 2, "account event count");
-        assertEq(h.accountEventIndex(TRACE_ACCOUNT_B, 1), 2, "global event index");
-        assertEq(h.accountDiffFlags(TRACE_ACCOUNT_A), 0x0F, "account diff flags");
-    }
-
     function test_eventData() public inFrame {
         assertEq(h.eventData(1), hex"040506070809", "full event data");
         assertEq(h.eventDataSlice(1, 1, 3), hex"050607", "event data slice");
         assertEq(h.eventDataSlice(1, 3, 3), hex"070809", "slice ending at source bound");
-    }
-
-    function test_invalidRecentRootIndexHalts() public inFrame {
-        _assertHarnessCallFails(
-            abi.encodeCall(IHarness.recentRoot, (2)), "recent-root index past the end must fail"
-        );
     }
 
     function test_outOfRangeFrameAndSignatureIndexesHalt() public inFrame {
@@ -444,18 +392,16 @@ contract FrameTxLibTest is FrameTest {
         );
     }
 
-    function test_outOfRangeGlobalAndLocalTraceIndexesHalt() public inFrame {
+    function test_outOfRangeTraceIndexesHalt() public inFrame {
         _assertHarnessCallFails(
             abi.encodeCall(IHarness.traceBalanceAccount, (2)),
-            "global balance-diff index past the end must fail"
+            "balance-diff index past the end must fail"
         );
         _assertHarnessCallFails(
-            abi.encodeCall(IHarness.accountStorageDiffIndex, (TRACE_ACCOUNT_A, 2)),
-            "account-local storage index past the end must fail"
+            abi.encodeCall(IHarness.traceCodeAccount, (1)), "code-diff index past the end must fail"
         );
         _assertHarnessCallFails(
-            abi.encodeCall(IHarness.accountEventIndex, (TRACE_ACCOUNT_A, 1)),
-            "account-local event index past the end must fail"
+            abi.encodeCall(IHarness.traceNonceAfter, (2)), "nonce-diff index past the end must fail"
         );
     }
 
@@ -469,19 +415,35 @@ contract FrameTxLibTest is FrameTest {
         );
     }
 
-    function test_traceOpcodesOutsidePostTxHalt() public {
+    function test_traceOpcodesOutsideAssertHalt() public {
         IFrameVm.FrameTx memory ctx = _ctx();
         ctx.frames[ctx.frameIndex].mode = MODE_DEFAULT;
         fvm.setFrameTx(ctx);
 
         (bool traceOk,) = HARNESS.call(abi.encodeCall(IHarness.traceBalanceDiffCount, ()));
-        (bool diffOk,) =
-            HARNESS.call(abi.encodeCall(IHarness.accountBalanceBefore, (TRACE_ACCOUNT_A)));
         (bool eventOk,) = HARNESS.call(abi.encodeCall(IHarness.eventDataSlice, (1, 0, 1)));
 
-        assertFalse(traceOk, "TXTRACE outside POST_TX must fail");
-        assertFalse(diffOk, "TXDIFF outside POST_TX must fail");
-        assertFalse(eventOk, "EVENTDATACOPY outside POST_TX must fail");
+        assertFalse(traceOk, "TXTRACE outside ASSERT must fail");
+        assertFalse(eventOk, "EVENTDATACOPY outside ASSERT must fail");
+        fvm.clearFrameTx();
+    }
+
+    /// EIP-8288: triples of a DEP_VERIFY frame, with a zero data hash bound
+    /// to the canonical signature hash.
+    function test_dependencyFrame() public {
+        IFrameVm.FrameTx memory ctx = _ctx();
+        bytes32 vk = keccak256("vk");
+        bytes32 data = keccak256("data");
+        ctx.frames[0].mode = MODE_DEP_VERIFY;
+        ctx.frames[0].data =
+            abi.encode(uint256(0x10), data, vk, uint256(0x10), bytes32(0), vk);
+        fvm.setFrameTx(ctx);
+        assertEq(h.dependencyCount(0), 2, "two triples");
+        assertEq(h.dependencyCount(1), 0, "an ASSERT frame has no dependencies");
+        assertEq(h.dependencyScheme(0, 1), 0x10, "leanSPHINCS");
+        assertEq(h.dependencyDataHash(0, 0), data, "explicit data hash");
+        assertEq(h.dependencyDataHash(0, 1), SIG_HASH, "zero data hash is the sig hash");
+        assertEq(h.dependencyVkHash(0, 1), vk, "vk hash");
         fvm.clearFrameTx();
     }
 

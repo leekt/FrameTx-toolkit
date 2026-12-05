@@ -3,20 +3,18 @@ pragma solidity ^0.8.30;
 
 /// @title  FrameTxLib
 /// @author taek <leekt216@gmail.com>
-/// @notice Typed Solidity surface over the pinned EIP-8141/native-SIGDATACOPY
+/// @notice Typed Solidity surface over the EIP-8141/native-SIGDATACOPY
 ///         opcodes: APPROVE (0xaa), TXPARAM (0xb0), FRAMEDATALOAD (0xb1),
 ///         FRAMEDATACOPY (0xb2), FRAMEPARAM (0xb3), SIGPARAM (0xb4), and
-///         SIGDATACOPY (0xb5).
-/// @dev    Requires the patched solc (`--experimental --evm-version @future`);
-///         it also exposes the local, non-normative tooling-fixture allocation
-///         RECENTROOTREFLOAD (0xb6), TXTRACE (0xb7), TXDIFF (0xb8), and
-///         EVENTDATACOPY (0xb9). Mode MODE_POST_TX, recent roots, and
-///         trace/diff/event values are supplied by the host; this library does
-///         not make them transaction-wire data.
+///         SIGDATACOPY (0xb5); the EIP-7906 ASSERT-frame opcodes TXTRACE (0xb6)
+///         and EVENTDATACOPY (0xb7); and EIP-8288 dependency-frame helpers.
+/// @dev    Requires the patched solc (`--experimental --evm-version @future`).
+///         The toolkit host supplies the EIP-7906 trace; it is not
+///         transaction-wire data.
 ///         Every function requires an active frame context. An absent context,
 ///         an out-of-bounds index, or another halt case flagged below causes an
-///         exceptional halt, not a revert. TXTRACE, TXDIFF, and EVENTDATACOPY
-///         additionally require the current fixture frame to have MODE_POST_TX.
+///         exceptional halt, not a revert. TXTRACE and EVENTDATACOPY
+///         additionally require the current frame to have MODE_ASSERT.
 ///
 ///         All functions are `internal`, so the library inlines and needs no
 ///         linking or deployment.
@@ -28,12 +26,18 @@ library FrameTxLib {
     uint256 internal constant SCHEME_SECP256K1 = 1;
     uint256 internal constant SCHEME_P256 = 2;
 
-    /// Frame modes (`frameMode`). Modes 0-2 are normative EIP-8141;
-    /// MODE_POST_TX is a non-normative tooling-fixture mode.
+    /// Frame modes (`frameMode`). Modes 0-2 are EIP-8141, MODE_ASSERT is
+    /// EIP-7906, MODE_DEP_VERIFY is EIP-8288.
     uint256 internal constant MODE_DEFAULT = 0;
     uint256 internal constant MODE_VERIFY = 1;
     uint256 internal constant MODE_SENDER = 2;
-    uint256 internal constant MODE_POST_TX = 3;
+    uint256 internal constant MODE_ASSERT = 3;
+    uint256 internal constant MODE_DEP_VERIFY = 4;
+
+    /// EIP-8288 dependency schemes (`dependencyScheme`). Only leanSPHINCS is
+    /// currently valid; leanSTARK is reserved.
+    uint256 internal constant DEP_SCHEME_LEANSPHINCS = 0x10;
+    uint256 internal constant DEP_SCHEME_LEANSTARK = 0x11;
 
     /// Frame statuses (`frameStatus`).
     uint256 internal constant STATUS_FAILED = 0;
@@ -46,10 +50,10 @@ library FrameTxLib {
     uint256 internal constant SCOPE_EXECUTION = 2;
     uint256 internal constant SCOPE_BOTH = 3;
 
-    /// The expiry verifier predeploy (`EXPIRY_VERIFIER`). A VERIFY frame
-    /// targeting it carries an 8-byte big-endian deadline and reverts the
-    /// transaction once `block.timestamp` passes it.
-    address internal constant EXPIRY_VERIFIER = address(0x8141);
+    /// The expiry verifier (`EXPIRY_VERIFIER`), created by a keyless
+    /// deployment. A VERIFY frame targeting it carries an 8-byte big-endian
+    /// deadline and reverts the transaction once `block.timestamp` passes it.
+    address internal constant EXPIRY_VERIFIER = 0x81413f0cF12e9b6a49B1D0439E081c577D57FfFf;
 
     // ----------------------------------------------------- transaction scope
 
@@ -82,26 +86,12 @@ library FrameTxLib {
         }
     }
 
-    /// @notice `max_fee_per_gas` (TXPARAM 0x04).
-    function maxFeePerGas() internal view returns (uint256 v) {
+    /// @notice `max_fee` (TXPARAM 0x04): the transaction's whole fee budget in
+    ///         wei. It bounds what APPROVE PAYMENT collects (`max_cost`), so a
+    ///         payer holding `maxFee()` can always cover it.
+    function maxFee() internal view returns (uint256 v) {
         assembly ("memory-safe") {
             v := txparam(0x04)
-        }
-    }
-
-    /// @notice `max_fee_per_blob_gas` (TXPARAM 0x05).
-    function maxFeePerBlobGas() internal view returns (uint256 v) {
-        assembly ("memory-safe") {
-            v := txparam(0x05)
-        }
-    }
-
-    /// @notice The transaction's maximum cost (TXPARAM 0x06): all gas at the
-    ///         max fee, blob cost, intrinsic cost and signature verification.
-    ///         What the payer must hold, and what APPROVE PAYMENT collects.
-    function maxCost() internal view returns (uint256 v) {
-        assembly ("memory-safe") {
-            v := txparam(0x06)
         }
     }
 
@@ -162,42 +152,16 @@ library FrameTxLib {
         assembly ("memory-safe") { v := txparam(0x0E) }
     }
 
-    /// @notice Hash of the length-prefixed, sorted nonce key set (EIP-8250).
+    /// @notice Hash of the length-prefixed, sorted nonce key set (EIP-8250);
+    ///         `keccak256(bytes32(0))` for the empty set.
     function nonceKeysHash() internal view returns (bytes32 v) {
         assembly ("memory-safe") { v := txparam(0x0F) }
     }
 
-    /// @notice First selected nonce key; zero selects the legacy account nonce.
+    /// @notice First selected nonce key, or zero for the empty set. Key zero is
+    ///         an ordinary key: check `nonceKeyCount() == 0` for the legacy nonce.
     function firstNonceKey() internal view returns (uint256 v) {
         assembly ("memory-safe") { v := txparam(0x10) }
-    }
-
-    // --------------------------------------- host-supplied recent-root fixture
-    // Non-normative. RECENTROOTREFLOAD does not verify roots and halts on an
-    // out-of-bounds `referenceIndex`.
-
-    /// @notice A host-supplied recent-root reference's source id
-    ///         (RECENTROOTREFLOAD field 0x00).
-    function recentRootSourceId(uint256 referenceIndex) internal view returns (bytes32 v) {
-        assembly ("memory-safe") {
-            v := recentrootrefload(0x00, referenceIndex)
-        }
-    }
-
-    /// @notice A host-supplied recent-root reference's consensus slot
-    ///         (RECENTROOTREFLOAD field 0x01).
-    function recentRootSlot(uint256 referenceIndex) internal view returns (uint256 v) {
-        assembly ("memory-safe") {
-            v := recentrootrefload(0x01, referenceIndex)
-        }
-    }
-
-    /// @notice A host-supplied recent-root reference's opaque root
-    ///         (RECENTROOTREFLOAD field 0x02).
-    function recentRoot(uint256 referenceIndex) internal view returns (bytes32 v) {
-        assembly ("memory-safe") {
-            v := recentrootrefload(0x02, referenceIndex)
-        }
     }
 
     // ----------------------------------------------------------- frame scope
@@ -219,8 +183,7 @@ library FrameTxLib {
         }
     }
 
-    /// @notice The frame's mode (FRAMEPARAM 0x02): normative modes 0-2, or the
-    ///         host-supplied non-normative fixture mode MODE_POST_TX.
+    /// @notice The frame's mode (FRAMEPARAM 0x02): one of the MODE_* values.
     function frameMode(uint256 frameIndex) internal view returns (uint256 v) {
         assembly ("memory-safe") {
             v := frameparam(frameIndex, 0x02)
@@ -403,272 +366,204 @@ library FrameTxLib {
         return sigDataSlice(signatureIndex, 0, sigLength(signatureIndex));
     }
 
-    // ------------------------------ host-supplied POST_TX trace fixture scope
-    // Non-normative. Every TXTRACE wrapper reads host-supplied data and
-    // exceptional-halts unless the current fixture frame has MODE_POST_TX.
-    // Indexed selectors also halt when their global trace index is out of bounds;
-    // event topic selectors halt when that topic does not exist.
+    // ------------------------------------------- EIP-7906 ASSERT trace scope
+    // Every TXTRACE wrapper exceptional-halts unless the current frame has
+    // MODE_ASSERT. Indexed params also halt when the index is out of bounds.
+    // `txtrace(param, index)` puts `param` on top of the stack.
 
-    /// @notice Number of global balance-diff entries (TXTRACE 0x00).
+    /// @notice Number of addresses with a net balance change (TXTRACE 0x00).
     function traceBalanceDiffCount() internal view returns (uint256 v) {
         assembly ("memory-safe") {
-            v := txtrace(0, 0x00)
+            v := txtrace(0x00, 0)
         }
     }
 
-    /// @notice Number of global storage-diff entries (TXTRACE 0x01).
+    /// @notice Number of `(address, slot)` pairs with a net storage change (TXTRACE 0x01).
     function traceStorageDiffCount() internal view returns (uint256 v) {
         assembly ("memory-safe") {
-            v := txtrace(0, 0x01)
+            v := txtrace(0x01, 0)
         }
     }
 
-    /// @notice Number of deployed-contract entries (TXTRACE 0x02).
-    function traceDeploymentCount() internal view returns (uint256 v) {
+    /// @notice Number of addresses with a net code-hash change (TXTRACE 0x02).
+    function traceCodeDiffCount() internal view returns (uint256 v) {
         assembly ("memory-safe") {
-            v := txtrace(0, 0x02)
+            v := txtrace(0x02, 0)
         }
     }
 
-    /// @notice Account for a global balance-diff entry (TXTRACE 0x03).
+    /// @notice Number of addresses with a net nonce change (TXTRACE 0x03).
+    function traceNonceDiffCount() internal view returns (uint256 v) {
+        assembly ("memory-safe") {
+            v := txtrace(0x03, 0)
+        }
+    }
+
+    /// @notice Account of a balance-diff entry (TXTRACE 0x04).
     function traceBalanceAccount(uint256 index) internal view returns (address v) {
         assembly ("memory-safe") {
-            v := txtrace(index, 0x03)
+            v := txtrace(0x04, index)
         }
     }
 
-    /// @notice Host-supplied pre-transaction balance for a global entry
-    ///         (TXTRACE 0x04).
+    /// @notice Balance of a balance-diff entry at transaction start (TXTRACE 0x05).
     function traceBalanceBefore(uint256 index) internal view returns (uint256 v) {
         assembly ("memory-safe") {
-            v := txtrace(index, 0x04)
+            v := txtrace(0x05, index)
         }
     }
 
-    /// @notice Host-supplied balance for a global entry at the fixture POST_TX
-    ///         view (TXTRACE 0x05).
+    /// @notice Balance of a balance-diff entry as of this call (TXTRACE 0x06).
     function traceBalanceAfter(uint256 index) internal view returns (uint256 v) {
         assembly ("memory-safe") {
-            v := txtrace(index, 0x05)
+            v := txtrace(0x06, index)
         }
     }
 
-    /// @notice Account for a global storage-diff entry (TXTRACE 0x06).
+    /// @notice Account of a storage-diff entry (TXTRACE 0x07).
     function traceStorageAccount(uint256 index) internal view returns (address v) {
         assembly ("memory-safe") {
-            v := txtrace(index, 0x06)
+            v := txtrace(0x07, index)
         }
     }
 
-    /// @notice Key for a global storage-diff entry (TXTRACE 0x07).
-    function traceStorageKey(uint256 index) internal view returns (uint256 v) {
-        assembly ("memory-safe") {
-            v := txtrace(index, 0x07)
-        }
-    }
-
-    /// @notice Host-supplied pre-transaction value for a global storage entry
-    ///         (TXTRACE 0x08).
+    /// @notice Value of a storage-diff entry at transaction start (TXTRACE 0x08).
     function traceStorageBefore(uint256 index) internal view returns (uint256 v) {
         assembly ("memory-safe") {
-            v := txtrace(index, 0x08)
+            v := txtrace(0x08, index)
         }
     }
 
-    /// @notice Host-supplied value for a global storage entry at the fixture
-    ///         POST_TX view (TXTRACE 0x09).
+    /// @notice Value of a storage-diff entry as of this call (TXTRACE 0x09).
     function traceStorageAfter(uint256 index) internal view returns (uint256 v) {
         assembly ("memory-safe") {
-            v := txtrace(index, 0x09)
+            v := txtrace(0x09, index)
         }
     }
 
-    /// @notice Account for a deployed-contract entry (TXTRACE 0x0A).
-    function traceDeployedAccount(uint256 index) internal view returns (address v) {
+    /// @notice Slot key of a storage-diff entry (TXTRACE 0x0A).
+    function traceStorageKey(uint256 index) internal view returns (uint256 v) {
         assembly ("memory-safe") {
-            v := txtrace(index, 0x0A)
+            v := txtrace(0x0A, index)
         }
     }
 
-    /// @notice Host-supplied current code hash for a deployed-contract entry
-    ///         (TXTRACE 0x0B).
-    function traceDeployedCodeHash(uint256 index) internal view returns (bytes32 v) {
+    /// @notice Account of a code-diff entry (TXTRACE 0x0B).
+    function traceCodeAccount(uint256 index) internal view returns (address v) {
         assembly ("memory-safe") {
-            v := txtrace(index, 0x0B)
+            v := txtrace(0x0B, index)
         }
     }
 
-    /// @notice Number of events in global emission order (TXTRACE 0x0C).
+    /// @notice Code hash of a code-diff entry at transaction start (TXTRACE 0x0C).
+    function traceCodeHashBefore(uint256 index) internal view returns (bytes32 v) {
+        assembly ("memory-safe") {
+            v := txtrace(0x0C, index)
+        }
+    }
+
+    /// @notice Code hash of a code-diff entry as of this call (TXTRACE 0x0D).
+    function traceCodeHashAfter(uint256 index) internal view returns (bytes32 v) {
+        assembly ("memory-safe") {
+            v := txtrace(0x0D, index)
+        }
+    }
+
+    /// @notice Account of a nonce-diff entry (TXTRACE 0x0E).
+    function traceNonceAccount(uint256 index) internal view returns (address v) {
+        assembly ("memory-safe") {
+            v := txtrace(0x0E, index)
+        }
+    }
+
+    /// @notice Nonce of a nonce-diff entry at transaction start (TXTRACE 0x0F).
+    function traceNonceBefore(uint256 index) internal view returns (uint256 v) {
+        assembly ("memory-safe") {
+            v := txtrace(0x0F, index)
+        }
+    }
+
+    /// @notice Nonce of a nonce-diff entry as of this call (TXTRACE 0x10).
+    function traceNonceAfter(uint256 index) internal view returns (uint256 v) {
+        assembly ("memory-safe") {
+            v := txtrace(0x10, index)
+        }
+    }
+
+    /// @notice Number of events in emission order (TXTRACE 0x11).
     function traceEventCount() internal view returns (uint256 v) {
         assembly ("memory-safe") {
-            v := txtrace(0, 0x0C)
+            v := txtrace(0x11, 0)
         }
     }
 
-    /// @notice Emitter for an event in global emission order (TXTRACE 0x0D).
-    function traceEventEmitter(uint256 eventIndex) internal view returns (address v) {
+    /// @notice Emitter of an event (TXTRACE 0x12).
+    function traceEventEmitter(uint256 index) internal view returns (address v) {
         assembly ("memory-safe") {
-            v := txtrace(eventIndex, 0x0D)
+            v := txtrace(0x12, index)
         }
     }
 
-    /// @notice Number of topics on an event (TXTRACE 0x0E).
-    function traceEventTopicCount(uint256 eventIndex) internal view returns (uint256 v) {
+    /// @notice Number of topics on an event (TXTRACE 0x13).
+    function traceEventTopicCount(uint256 index) internal view returns (uint256 v) {
         assembly ("memory-safe") {
-            v := txtrace(eventIndex, 0x0E)
+            v := txtrace(0x13, index)
         }
     }
 
-    /// @notice Topic 0 on an event (TXTRACE 0x0F).
-    function traceEventTopic0(uint256 eventIndex) internal view returns (bytes32 v) {
+    /// @notice Topic 0 on an event; halts if absent (TXTRACE 0x14).
+    function traceEventTopic0(uint256 index) internal view returns (bytes32 v) {
         assembly ("memory-safe") {
-            v := txtrace(eventIndex, 0x0F)
+            v := txtrace(0x14, index)
         }
     }
 
-    /// @notice Topic 1 on an event (TXTRACE 0x10).
-    function traceEventTopic1(uint256 eventIndex) internal view returns (bytes32 v) {
+    /// @notice Topic 1 on an event; halts if absent (TXTRACE 0x15).
+    function traceEventTopic1(uint256 index) internal view returns (bytes32 v) {
         assembly ("memory-safe") {
-            v := txtrace(eventIndex, 0x10)
+            v := txtrace(0x15, index)
         }
     }
 
-    /// @notice Topic 2 on an event (TXTRACE 0x11).
-    function traceEventTopic2(uint256 eventIndex) internal view returns (bytes32 v) {
+    /// @notice Topic 2 on an event; halts if absent (TXTRACE 0x16).
+    function traceEventTopic2(uint256 index) internal view returns (bytes32 v) {
         assembly ("memory-safe") {
-            v := txtrace(eventIndex, 0x11)
+            v := txtrace(0x16, index)
         }
     }
 
-    /// @notice Topic 3 on an event (TXTRACE 0x12).
-    function traceEventTopic3(uint256 eventIndex) internal view returns (bytes32 v) {
+    /// @notice Topic 3 on an event; halts if absent (TXTRACE 0x17).
+    function traceEventTopic3(uint256 index) internal view returns (bytes32 v) {
         assembly ("memory-safe") {
-            v := txtrace(eventIndex, 0x12)
+            v := txtrace(0x17, index)
         }
     }
 
-    /// @notice Length of an event's non-indexed data (TXTRACE 0x13).
-    function traceEventDataLength(uint256 eventIndex) internal view returns (uint256 v) {
+    /// @notice Byte length of an event's non-indexed data (TXTRACE 0x18).
+    function traceEventDataLength(uint256 index) internal view returns (uint256 v) {
         assembly ("memory-safe") {
-            v := txtrace(eventIndex, 0x13)
+            v := txtrace(0x18, index)
         }
     }
 
-    /// @notice Host-supplied gas pre-charge value (TXTRACE 0x14).
+    /// @notice Total gas pre-charge deducted from the payer (TXTRACE 0x19).
     function traceGasPreCharge() internal view returns (uint256 v) {
         assembly ("memory-safe") {
-            v := txtrace(0, 0x14)
+            v := txtrace(0x19, 0)
         }
     }
 
-    /// @notice Host-supplied gas-payer account (TXTRACE 0x15).
+    /// @notice Account charged the gas pre-charge (TXTRACE 0x1A).
     function traceGasPayer() internal view returns (address v) {
         assembly ("memory-safe") {
-            v := txtrace(0, 0x15)
+            v := txtrace(0x1A, 0)
         }
     }
 
-    // ------------------------------- host-supplied POST_TX diff fixture scope
-    // Non-normative. Every TXDIFF wrapper exceptional-halts outside the fixture
-    // MODE_POST_TX. Direct selectors 0x00-0x05 access live host state on both
-    // supplied-diff hits and misses. Their provisional 100 gas is the warm total;
-    // a cold access adds only the applicable EIP-2929 cold premium.
-
-    /// @notice Fixture pre-transaction view of `account[key]` (TXDIFF 0x00).
-    function storageValueBefore(address account, uint256 key) internal view returns (uint256 v) {
-        assembly ("memory-safe") {
-            v := txdiff(0x00, account, key)
-        }
-    }
-
-    /// @notice Fixture POST_TX view of `account[key]` (TXDIFF 0x01).
-    function storageValueAfter(address account, uint256 key) internal view returns (uint256 v) {
-        assembly ("memory-safe") {
-            v := txdiff(0x01, account, key)
-        }
-    }
-
-    /// @notice Fixture pre-transaction balance view for `account` (TXDIFF 0x02).
-    function accountBalanceBefore(address account) internal view returns (uint256 v) {
-        assembly ("memory-safe") {
-            v := txdiff(0x02, account, 0)
-        }
-    }
-
-    /// @notice Fixture POST_TX balance view for `account` (TXDIFF 0x03).
-    function accountBalanceAfter(address account) internal view returns (uint256 v) {
-        assembly ("memory-safe") {
-            v := txdiff(0x03, account, 0)
-        }
-    }
-
-    /// @notice Fixture pre-transaction code-hash view for `account` (TXDIFF 0x04).
-    function accountCodeHashBefore(address account) internal view returns (bytes32 v) {
-        assembly ("memory-safe") {
-            v := txdiff(0x04, account, 0)
-        }
-    }
-
-    /// @notice Fixture POST_TX code-hash view for `account` (TXDIFF 0x05).
-    function accountCodeHashAfter(address account) internal view returns (bytes32 v) {
-        assembly ("memory-safe") {
-            v := txdiff(0x05, account, 0)
-        }
-    }
-
-    /// @notice Number of storage-diff entries for `account` (TXDIFF 0x06).
-    function accountStorageDiffCount(address account) internal view returns (uint256 v) {
-        assembly ("memory-safe") {
-            v := txdiff(0x06, account, 0)
-        }
-    }
-
-    /// @notice Global TXTRACE storage index at an account-local index
-    ///         (TXDIFF 0x07). Halts when the local index is out of bounds.
-    function accountStorageDiffIndex(address account, uint256 localIndex)
-        internal
-        view
-        returns (uint256 v)
-    {
-        assembly ("memory-safe") {
-            v := txdiff(0x07, account, localIndex)
-        }
-    }
-
-    /// @notice Number of events emitted by `account` (TXDIFF 0x08).
-    function accountEventCount(address account) internal view returns (uint256 v) {
-        assembly ("memory-safe") {
-            v := txdiff(0x08, account, 0)
-        }
-    }
-
-    /// @notice Global TXTRACE event index at an account-local index
-    ///         (TXDIFF 0x09). Halts when the local index is out of bounds.
-    function accountEventIndex(address account, uint256 localIndex)
-        internal
-        view
-        returns (uint256 v)
-    {
-        assembly ("memory-safe") {
-            v := txdiff(0x09, account, localIndex)
-        }
-    }
-
-    /// @notice Account change flags (TXDIFF 0x0A): bit 0 nonce, bit 1 balance,
-    ///         bit 2 storage and bit 3 code hash.
-    function accountDiffFlags(address account) internal view returns (uint256 v) {
-        assembly ("memory-safe") {
-            v := txdiff(0x0A, account, 0)
-        }
-    }
-
-    // ------------------------- host-supplied POST_TX event-data fixture scope
-
-    /// @notice A strict slice of a host-supplied fixture event's non-indexed
-    ///         data (EVENTDATACOPY 0xB9). Exceptional-halts outside MODE_POST_TX,
-    ///         for an invalid event index, or when `dataOffset + length` exceeds
-    ///         the source; unlike frame/signature copies, it never zero-fills an
-    ///         overrun.
+    /// @notice A strict slice of an event's non-indexed data (EVENTDATACOPY
+    ///         0xb7). Exceptional-halts outside MODE_ASSERT, for an invalid
+    ///         event index, or when `dataOffset + length` exceeds the source;
+    ///         unlike frame/signature copies, it never zero-fills an overrun.
     function eventDataSlice(uint256 eventIndex, uint256 dataOffset, uint256 length)
         internal
         view
@@ -680,9 +575,37 @@ library FrameTxLib {
         }
     }
 
-    /// @notice A host-supplied fixture event's full non-indexed data. POST_TX-only.
+    /// @notice An event's full non-indexed data. ASSERT-only.
     function eventData(uint256 eventIndex) internal view returns (bytes memory) {
         return eventDataSlice(eventIndex, 0, traceEventDataLength(eventIndex));
+    }
+
+    // ---------------------------------------- EIP-8288 dependency-frame scope
+    // A MODE_DEP_VERIFY frame's data is a list of 96-byte triples
+    // `(bytes32 scheme, bytes32 dataHash, bytes32 vkHash)`. The protocol has
+    // already proven every triple; a zero `dataHash` stands for `sigHash()`.
+
+    /// @notice Number of dependency triples in `frameIndex`, or 0 if it is not
+    ///         a dependency frame.
+    function dependencyCount(uint256 frameIndex) internal view returns (uint256) {
+        if (frameMode(frameIndex) != MODE_DEP_VERIFY) return 0;
+        return frameDataLength(frameIndex) / 96;
+    }
+
+    /// @notice Scheme of triple `j` in dependency frame `frameIndex`.
+    function dependencyScheme(uint256 frameIndex, uint256 j) internal view returns (uint256) {
+        return uint256(frameDataLoad(frameIndex, j * 96));
+    }
+
+    /// @notice Data hash of triple `j`, with a zero hash resolved to `sigHash()`.
+    function dependencyDataHash(uint256 frameIndex, uint256 j) internal view returns (bytes32 h) {
+        h = frameDataLoad(frameIndex, j * 96 + 32);
+        if (h == bytes32(0)) h = sigHash();
+    }
+
+    /// @notice Verification-key hash of triple `j`.
+    function dependencyVkHash(uint256 frameIndex, uint256 j) internal view returns (bytes32) {
+        return frameDataLoad(frameIndex, j * 96 + 64);
     }
 
     // ---------------------------------------------------------------- approve
@@ -692,7 +615,7 @@ library FrameTxLib {
     ///         this call executes. Reverts if `scope` is not a subset of the
     ///         frame's allowed scope, or if the frame is not entitled to the
     ///         grant (EXECUTION requires the frame target to be the sender;
-    ///         PAYMENT requires the payer to cover `maxCost`).
+    ///         PAYMENT requires the payer to cover `max_cost`).
     function approve(uint256 scope) internal {
         assembly ("memory-safe") {
             approvetx(0, 0, scope)

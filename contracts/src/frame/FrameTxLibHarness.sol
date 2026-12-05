@@ -25,16 +25,8 @@ contract FrameTxLibHarness {
         return FrameTxLib.maxPriorityFeePerGas();
     }
 
-    function maxFeePerGas() external view returns (uint256) {
-        return FrameTxLib.maxFeePerGas();
-    }
-
-    function maxFeePerBlobGas() external view returns (uint256) {
-        return FrameTxLib.maxFeePerBlobGas();
-    }
-
-    function maxCost() external view returns (uint256) {
-        return FrameTxLib.maxCost();
+    function maxFee() external view returns (uint256) {
+        return FrameTxLib.maxFee();
     }
 
     function blobCount() external view returns (uint256) {
@@ -71,18 +63,6 @@ contract FrameTxLibHarness {
 
     function firstNonceKey() external view returns (uint256) {
         return FrameTxLib.firstNonceKey();
-    }
-
-    function recentRootSourceId(uint256 i) external view returns (bytes32) {
-        return FrameTxLib.recentRootSourceId(i);
-    }
-
-    function recentRootSlot(uint256 i) external view returns (uint256) {
-        return FrameTxLib.recentRootSlot(i);
-    }
-
-    function recentRoot(uint256 i) external view returns (bytes32) {
-        return FrameTxLib.recentRoot(i);
     }
 
     function frameTarget(uint256 i) external view returns (address) {
@@ -201,8 +181,12 @@ contract FrameTxLibHarness {
         return FrameTxLib.traceStorageDiffCount();
     }
 
-    function traceDeploymentCount() external view returns (uint256) {
-        return FrameTxLib.traceDeploymentCount();
+    function traceCodeDiffCount() external view returns (uint256) {
+        return FrameTxLib.traceCodeDiffCount();
+    }
+
+    function traceNonceDiffCount() external view returns (uint256) {
+        return FrameTxLib.traceNonceDiffCount();
     }
 
     function traceBalanceAccount(uint256 i) external view returns (address) {
@@ -233,12 +217,28 @@ contract FrameTxLibHarness {
         return FrameTxLib.traceStorageAfter(i);
     }
 
-    function traceDeployedAccount(uint256 i) external view returns (address) {
-        return FrameTxLib.traceDeployedAccount(i);
+    function traceCodeAccount(uint256 i) external view returns (address) {
+        return FrameTxLib.traceCodeAccount(i);
     }
 
-    function traceDeployedCodeHash(uint256 i) external view returns (bytes32) {
-        return FrameTxLib.traceDeployedCodeHash(i);
+    function traceCodeHashBefore(uint256 i) external view returns (bytes32) {
+        return FrameTxLib.traceCodeHashBefore(i);
+    }
+
+    function traceCodeHashAfter(uint256 i) external view returns (bytes32) {
+        return FrameTxLib.traceCodeHashAfter(i);
+    }
+
+    function traceNonceAccount(uint256 i) external view returns (address) {
+        return FrameTxLib.traceNonceAccount(i);
+    }
+
+    function traceNonceBefore(uint256 i) external view returns (uint256) {
+        return FrameTxLib.traceNonceBefore(i);
+    }
+
+    function traceNonceAfter(uint256 i) external view returns (uint256) {
+        return FrameTxLib.traceNonceAfter(i);
     }
 
     function traceEventCount() external view returns (uint256) {
@@ -281,58 +281,6 @@ contract FrameTxLibHarness {
         return FrameTxLib.traceGasPayer();
     }
 
-    function storageValueBefore(address account, uint256 key) external view returns (uint256) {
-        return FrameTxLib.storageValueBefore(account, key);
-    }
-
-    function storageValueAfter(address account, uint256 key) external view returns (uint256) {
-        return FrameTxLib.storageValueAfter(account, key);
-    }
-
-    function accountBalanceBefore(address account) external view returns (uint256) {
-        return FrameTxLib.accountBalanceBefore(account);
-    }
-
-    function accountBalanceAfter(address account) external view returns (uint256) {
-        return FrameTxLib.accountBalanceAfter(account);
-    }
-
-    function accountCodeHashBefore(address account) external view returns (bytes32) {
-        return FrameTxLib.accountCodeHashBefore(account);
-    }
-
-    function accountCodeHashAfter(address account) external view returns (bytes32) {
-        return FrameTxLib.accountCodeHashAfter(account);
-    }
-
-    function accountStorageDiffCount(address account) external view returns (uint256) {
-        return FrameTxLib.accountStorageDiffCount(account);
-    }
-
-    function accountStorageDiffIndex(address account, uint256 localIndex)
-        external
-        view
-        returns (uint256)
-    {
-        return FrameTxLib.accountStorageDiffIndex(account, localIndex);
-    }
-
-    function accountEventCount(address account) external view returns (uint256) {
-        return FrameTxLib.accountEventCount(account);
-    }
-
-    function accountEventIndex(address account, uint256 localIndex)
-        external
-        view
-        returns (uint256)
-    {
-        return FrameTxLib.accountEventIndex(account, localIndex);
-    }
-
-    function accountDiffFlags(address account) external view returns (uint256) {
-        return FrameTxLib.accountDiffFlags(account);
-    }
-
     function eventDataSlice(uint256 eventIndex, uint256 dataOffset, uint256 length)
         external
         view
@@ -343,6 +291,22 @@ contract FrameTxLibHarness {
 
     function eventData(uint256 eventIndex) external view returns (bytes memory) {
         return FrameTxLib.eventData(eventIndex);
+    }
+
+    function dependencyCount(uint256 f) external view returns (uint256) {
+        return FrameTxLib.dependencyCount(f);
+    }
+
+    function dependencyScheme(uint256 f, uint256 j) external view returns (uint256) {
+        return FrameTxLib.dependencyScheme(f, j);
+    }
+
+    function dependencyDataHash(uint256 f, uint256 j) external view returns (bytes32) {
+        return FrameTxLib.dependencyDataHash(f, j);
+    }
+
+    function dependencyVkHash(uint256 f, uint256 j) external view returns (bytes32) {
+        return FrameTxLib.dependencyVkHash(f, j);
     }
 
     function approve(uint256 scope) external {
