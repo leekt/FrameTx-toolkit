@@ -75,9 +75,9 @@ canonical transaction signature. All three current paymasters use the same
 
 The algorithm-specific alternatives keep their checks exact:
 
-- [`P256Paymaster`](09-p256-and-webauthn.md#p256paymaster) requires native `P256` scheme
+- [`P256Paymaster`](deprecated/09-p256-and-webauthn.md#p256paymaster) requires native `P256` scheme
   `0x02`;
-- [`WebAuthnPaymaster`](09-p256-and-webauthn.md#webauthnpaymaster) requires its exact
+- [`WebAuthnPaymaster`](deprecated/09-p256-and-webauthn.md#webauthnpaymaster) requires its exact
   contract-verified `ARBITRARY` assertion profile.
 
 None widens another paymaster's accepted algorithm merely because all three expose the same

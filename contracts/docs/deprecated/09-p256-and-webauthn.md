@@ -1,5 +1,8 @@
 # Native P256 and WebAuthn
 
+> **Deprecated.** This document is no longer maintained. The maintained account and its
+> migration paths are in [`11-leansphincs-account.md`](../11-leansphincs-account.md).
+
 The toolkit supports two P256-backed authorization paths, with deliberately different trust
 boundaries:
 
@@ -18,7 +21,7 @@ transaction hash directly. Its client-data challenge carries that transaction ha
 `WebAuthnAccount`/`WebAuthnPaymaster` still require exactly their scheme-`0x00` assertion
 profile. Post-quantum experiments likewise need `ARBITRARY` witness validation; see
 [`10-pq.md`](10-pq.md).
-See the local [EIP-8141 implementation profile](../../spec/EIP8141.md) and the primary
+See the local [EIP-8141 implementation profile](../../../spec/EIP8141.md) and the primary
 [EIP-8141](https://eips.ethereum.org/EIPS/eip-8141),
 [EIP-7951](https://eips.ethereum.org/EIPS/eip-7951), and
 [WebAuthn Level 3](https://www.w3.org/TR/webauthn-3/) documents for the underlying formats.
@@ -42,7 +45,7 @@ but it does not authorize the replaceable frame list and these accounts reject i
 
 ### `P256Account`
 
-[`P256Account.sol`](../src/deprecated/P256Account.sol) is a rotatable, single-key account.
+[`P256Account.sol`](../../src/deprecated/P256Account.sol) is a rotatable, single-key account.
 
 | API | Behavior |
 |---|---|
@@ -60,7 +63,7 @@ a key carried by an actual native P256 signature is a valid curve point. Because
 
 ### `P256Paymaster`
 
-[`P256Paymaster.sol`](../src/accounts/P256Paymaster.sol) has immutable `owner`,
+[`P256Paymaster.sol`](../../src/accounts/P256Paymaster.sol) has immutable `owner`,
 `sponsorSigner`, and `maxSponsoredCost` values.
 
 | API | Behavior |
@@ -75,7 +78,7 @@ the non-canonical paymaster rules apply.
 
 ### `FrameKernel`: native authority plus formatted P256
 
-[`FrameKernel.sol`](../src/deprecated/FrameKernel.sol) is deliberately unaware of WebAuthn.
+[`FrameKernel.sol`](../../src/deprecated/FrameKernel.sol) is deliberately unaware of WebAuthn.
 It has two generic lanes:
 
 - `validate(uint256)` accepts an empty-message, protocol-verified native secp256k1 or P256
@@ -116,7 +119,7 @@ The key and signature are not trusted metadata. FrameKernel derives
 `keccak256(qx || qy)[12:]`, requires a formatter installed for that exact key, and performs
 P256VERIFY itself. `formatterProof` is opaque to the kernel.
 
-[`IFormatter`](../src/formatters/IFormatter.sol) receives the canonical transaction hash,
+[`IFormatter`](../../src/formatters/IFormatter.sol) receives the canonical transaction hash,
 signed frame `formatterData`, the opaque proof tail, and the selected signature index. A
 formatter has no approval power and no key authority: it returns only the digest the kernel
 must verify. Its interface is `pure`; calls are `STATICCALL`, reverts and non-32-byte return
@@ -135,7 +138,7 @@ its formatter binding before using the formatted-P256 path in this runtime.
 
 ### `WebAuthnFormatter`: a stateless formatter, not a validator
 
-[`WebAuthnFormatter.sol`](../src/formatters/WebAuthnFormatter.sol) owns no P256 key and never
+[`WebAuthnFormatter.sol`](../../src/formatters/WebAuthnFormatter.sol) owns no P256 key and never
 calls P256VERIFY. Its signed frame data is:
 
 ```solidity
@@ -176,8 +179,8 @@ moving P256 key authority out of FrameKernel.
 
 ## WebAuthn transaction entry
 
-The standalone [`WebAuthnAccount.sol`](../src/deprecated/WebAuthnAccount.sol) and
-[`WebAuthnPaymaster.sol`](../src/accounts/WebAuthnPaymaster.sol) receive one selected
+The standalone [`WebAuthnAccount.sol`](../../src/deprecated/WebAuthnAccount.sol) and
+[`WebAuthnPaymaster.sol`](../../src/accounts/WebAuthnPaymaster.sol) receive one selected
 signature index directly. That entry must be:
 
 | Entry field | Required value |
@@ -316,7 +319,7 @@ digest         = SHA-256(authenticatorData || clientDataHash)
 P256VERIFY(digest, r, s, qx, qy)
 ```
 
-[`P256Verifier.sol`](../src/crypto/P256Verifier.sol) calls EIP-7951 precompile `0x100` with
+[`P256Verifier.sol`](../../src/crypto/P256Verifier.sol) calls EIP-7951 precompile `0x100` with
 the 160-byte input `digest || r || s || qx || qy`. EIP-7951 accepts both high- and low-`s`
 forms, so the toolkit additionally requires `0 < r < n` and `0 < s <= n / 2`. This rejects
 the mathematically equivalent high-`s` replacement and keeps the accepted signature form
@@ -378,12 +381,12 @@ inclusion.
 
 ## Reusable test coverage
 
-[`AccountTestSuite.sol`](../test/deprecated/AccountTestSuite.sol) is inherited by the standalone native
+[`AccountTestSuite.sol`](../../test/deprecated/AccountTestSuite.sol) is inherited by the standalone native
 P256 and WebAuthn tests and by FrameKernel's native-P256 and WebAuthn-formatter tests. It checks
 the three roles above, shifted selected indices, unselected-proof rejection, exact scope
 behavior, invalid selections, and ordinary ETH funding.
 
-[`PaymasterTestSuite.sol`](../test/PaymasterTestSuite.sol) is inherited by all three example
+[`PaymasterTestSuite.sol`](../../test/PaymasterTestSuite.sol) is inherited by all three example
 paymaster tests: `SponsoringPaymasterTest`, `P256PaymasterTest`, and
 `WebAuthnPaymasterTest`. Each paymaster must sponsor the same account matrix from a
 shared signature envelope:

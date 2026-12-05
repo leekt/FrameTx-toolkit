@@ -63,7 +63,7 @@ account's authorization policy.
 
 No canonical witness encoding, ML-DSA verifier, account, paymaster, signer identity, gas
 schedule, or raw Anvil test is provided. See
-[`contracts/docs/10-pq.md`](../contracts/docs/10-pq.md) for this boundary and the possible
+[`contracts/docs/deprecated/10-pq.md`](../contracts/docs/deprecated/10-pq.md) for this boundary and the possible
 future pure-function validation direction.
 
 ### `APPROVE` is spelled `approvetx` in Solidity and Yul

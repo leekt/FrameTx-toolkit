@@ -1,7 +1,7 @@
 # 07 — FrameTxLib (Solidity library)
 
 The frame builtins take raw hex params in a spec-defined operand order that is easy
-to get backwards (see the table in [05](05-session-key-account.md)). `FrameTxLib` is
+to get backwards (see the table in [05](deprecated/05-session-key-account.md)). `FrameTxLib` is
 that assembly written once, behind named functions, so an account reads like the
 policy it implements — the Solidity examples are all written against it, and the raw
 opcodes remain inside this library's own bodies:
@@ -32,7 +32,7 @@ surface or helpers built from it:
 |---|---|
 | Normative transaction (`TXPARAM 0x00`-`0x0C`) | `txType` `txNonce` `txSender` `maxPriorityFeePerGas` `maxFee` `blobCount` `sigHash` `frameCount` `currentFrameIndex` `signatureCount` `stateGasLeft` |
 | Frame (`FRAMEPARAM`, `FRAMEDATALOAD`, `FRAMEDATACOPY`) | `frameTarget` `frameGasLimit` `frameStateGasLimit` `frameMode` `frameFlags` `frameDataLength` `frameStatus` `frameExecutionGasUsed` `frameStateGasUsed` `frameAllowedScope` `frameIsAtomicBatch` `frameValue` `frameDataLoad` `frameDataSlice` `frameData` |
-| Expiry | `isExpiryFrame` `expiryDeadline` — recognise the expiry verifier frame and read its 8-byte deadline (see [05](05-session-key-account.md), "Expiry, without reading the clock") |
+| Expiry | `isExpiryFrame` `expiryDeadline` — recognise the expiry verifier frame and read its 8-byte deadline (see [05](deprecated/05-session-key-account.md), "Expiry, without reading the clock") |
 | Signature (`SIGPARAM`, `SIGDATACOPY`) | `sigSigner` `sigScheme` `sigMsg` `signedThisTx` `sigLength` `sigDataSlice` `sigData` |
 | EIP-8250 nonce keys (`TXPARAM 0x0D`-`0x10`) | `legacyNonce` `nonceKeyCount` `nonceKeysHash` `firstNonceKey` |
 | EIP-8288 dependency frames | `dependencyCount` `dependencyScheme` `dependencyDataHash` `dependencyVkHash` |

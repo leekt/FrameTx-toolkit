@@ -59,7 +59,7 @@ does not sign that hash directly. Put its assertion in an empty-`msg` `ARBITRARY
 an empty signer field, use the canonical transaction hash as the base64url challenge, and
 verify the witness in the account. The exact 2 KiB-bounded ABI, client-data JSON,
 authenticator flags, constructors, and deliberate omissions are specified in
-[`contracts/docs/09-p256-and-webauthn.md`](../contracts/docs/09-p256-and-webauthn.md).
+[`contracts/docs/deprecated/09-p256-and-webauthn.md`](../contracts/docs/deprecated/09-p256-and-webauthn.md).
 
 P256 contracts require scheme `0x02`, and WebAuthn contracts require their exact
 scheme-`0x00` assertion.
@@ -84,7 +84,7 @@ transaction signature hash and the account's key policy, and only then calls `AP
 The toolkit currently ships no ML-DSA witness ABI, verifier, account, or paymaster. Gas and
 public-mempool eligibility therefore depend on the verifier an application eventually
 implements; no native verification charge or signer identity exists. See
-[`contracts/docs/10-pq.md`](../contracts/docs/10-pq.md).
+[`contracts/docs/deprecated/10-pq.md`](../contracts/docs/deprecated/10-pq.md).
 
 ## The opcodes
 

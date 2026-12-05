@@ -1,5 +1,8 @@
 # Migrating accounts to frame transactions
 
+> **Deprecated.** This document is no longer maintained. The maintained account and its
+> migration paths are in [`11-leansphincs-account.md`](../../contracts/docs/11-leansphincs-account.md).
+
 EIP-8141 is still a Draft with an open
 [`execution-specs` implementation tracker](https://github.com/ethereum/execution-specs/issues/2829)
 in the [Bogota milestone](https://github.com/ethereum/execution-specs/milestone/29). Treat this
@@ -26,22 +29,22 @@ Primary specifications: [ERC-4337](https://eips.ethereum.org/EIPS/eip-4337),
 The repository now contains two production-shaped adapters and tests against real migration
 machinery rather than storage-only mocks:
 
-- [`KernelV33FrameAccount.sol`](../contracts/src/deprecated/KernelV33FrameAccount.sol) and
-  [`KernelV33Migration.t.sol`](../contracts/test/deprecated/KernelV33Migration.t.sol) exercise a deployed
+- [`KernelV33FrameAccount.sol`](../../contracts/src/deprecated/KernelV33FrameAccount.sol) and
+  [`KernelV33Migration.t.sol`](../../contracts/test/deprecated/KernelV33Migration.t.sol) exercise a deployed
   Kernel v3.3 proxy through a compact compatibility shim. The fixture imports the actual
   ZeroDev factory, Kernel implementation, and ECDSA root validator from the Soldeer
-  dependency declared in [`contracts/foundry.toml`](../contracts/foundry.toml) and locked by
-  [`contracts/soldeer.lock`](../contracts/soldeer.lock), pinned to official commit
+  dependency declared in [`contracts/foundry.toml`](../../contracts/foundry.toml) and locked by
+  [`contracts/soldeer.lock`](../../contracts/soldeer.lock), pinned to official commit
   [`cd697c7e21715d015e0643af22310a99aa17433b`](https://github.com/zerodevapp/kernel/tree/cd697c7e21715d015e0643af22310a99aa17433b).
-- [`EOA7702FrameAccount.sol`](../contracts/src/deprecated/EOA7702FrameAccount.sol) and
-  [`EOA7702Migration.t.sol`](../contracts/test/deprecated/EOA7702Migration.t.sol) exercise same-address
+- [`EOA7702FrameAccount.sol`](../../contracts/src/deprecated/EOA7702FrameAccount.sol) and
+  [`EOA7702Migration.t.sol`](../../contracts/test/deprecated/EOA7702Migration.t.sol) exercise same-address
   installation and clearing with Foundry's EIP-7702 delegation processing.
 
 Both adapters' test fixtures inherit the shared
-[`AccountTestSuite`](../contracts/test/deprecated/AccountTestSuite.sol), which covers self-validation and
+[`AccountTestSuite`](../../contracts/test/deprecated/AccountTestSuite.sol), which covers self-validation and
 payment (`BOTH`), validation under external sponsorship (`EXECUTION`), and sponsoring another
 sender with payment-only authority (`PAYMENT`). The shared
-[`PaymasterTestSuite`](../contracts/test/PaymasterTestSuite.sol) also requires every example
+[`PaymasterTestSuite`](../../contracts/test/PaymasterTestSuite.sol) also requires every example
 paymasters to sponsor each migrated account. These are real contract/delegation and opcode
 tests under synthetic `setFrameTx` context; they do not turn the migration fixtures into a
 public-bundler or raw type-`0x06` end-to-end test.
@@ -279,10 +282,10 @@ separately for authorization processing and the outer transaction, as described 
 ## Post-quantum: migrating to LeanSphincsAccount
 
 EIP-8288 makes a leanSPHINCS signature a transaction dependency that the block's recursive
-STARK proves. [`LeanSphincsAccount`](../contracts/src/accounts/LeanSphincsAccount.sol) is the
+STARK proves. [`LeanSphincsAccount`](../../contracts/src/accounts/LeanSphincsAccount.sol) is the
 account that accepts only such a dependency. Unlike the dual-mode paths above, a PQ migration
 must also remove every ECDSA path. The three tested paths are documented in
-[`contracts/docs/11-leansphincs-account.md`](../contracts/docs/11-leansphincs-account.md#migrating-to-a-leansphincsaccount):
+[`contracts/docs/11-leansphincs-account.md`](../../contracts/docs/11-leansphincs-account.md#migrating-to-a-leansphincsaccount):
 
 - an EOA, in place, through EIP-7702 and EIP-8298 `SETCODEFROM`;
 - an upgradeable proxy, in place, through `upgradeTo` and `setPubKey`;

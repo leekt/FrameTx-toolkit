@@ -1,5 +1,8 @@
 # 04 — k-of-n multisig account (Solidity)
 
+> **Deprecated.** This document is no longer maintained. The maintained account and its
+> migration paths are in [`11-leansphincs-account.md`](../11-leansphincs-account.md).
+
 `MultisigAccount` is a k-of-n EIP-8141 account with no `ecrecover`, packed signature blob,
 or `execute()` dispatcher. It implements the multisig-specific `IMultisigFrameAccount`
 entry point:
@@ -174,7 +177,7 @@ Selectors:
 ## Verification coverage
 
 `test/deprecated/MultisigAccount.t.sol` inherits
-[`AccountTestSuite`](../test/deprecated/AccountTestSuite.sol) and executes the account against the real
+[`AccountTestSuite`](../../test/deprecated/AccountTestSuite.sol) and executes the account against the real
 frame opcodes in patched revm. The inherited matrix covers shifted routing, all three
 approval roles, exact scopes, and funding. Multisig-specific cases cover threshold
 boundaries, sorted deduplication, selected versus unselected entries, foreign and arbitrary

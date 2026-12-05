@@ -1,5 +1,8 @@
 # 05 — Session-key account (Solidity, cross-frame introspection)
 
+> **Deprecated.** This document is no longer maintained. The maintained account and its
+> migration paths are in [`11-leansphincs-account.md`](../11-leansphincs-account.md).
+
 `SessionKeyAccount` has two tiers of authority:
 
 - the owner may authorize any frame transaction; and
@@ -201,7 +204,7 @@ Selectors:
 ## Testing
 
 `test/deprecated/SessionKeyAccount.t.sol` inherits
-[`AccountTestSuite`](../test/deprecated/AccountTestSuite.sol). Its inherited owner-authorized matrix
+[`AccountTestSuite`](../../test/deprecated/AccountTestSuite.sol). Its inherited owner-authorized matrix
 proves shifted routing, self-payment, external sponsorship, payment for another sender,
 exact scopes, and funding. The concrete tests add session-key allowlist, expiry, multi-frame,
 owner-versus-session authorization, and explicit-digest coverage.

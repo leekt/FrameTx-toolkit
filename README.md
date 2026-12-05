@@ -170,7 +170,7 @@ through `sponsorTransaction(uint256)` (selector `0x217de4d8`).
 Post-quantum schemes such as ML-DSA are not native signature schemes today. They must use an
 `ARBITRARY` witness and validation-frame or custom-verifier logic that binds the proof to the
 canonical signature hash. The toolkit currently ships no ML-DSA verifier, account, or
-paymaster; [`contracts/docs/10-pq.md`](contracts/docs/10-pq.md) documents the integration
+paymaster; [`contracts/docs/deprecated/10-pq.md`](contracts/docs/deprecated/10-pq.md) documents the integration
 boundary and future pure-function direction.
 
 Empty-code default accounts remain secp256k1-only. A secp256k1 multisig owner can place its
@@ -319,8 +319,9 @@ features.
    toolkit knowingly diverges from the spec. **Read this before planning work.**
 4. **[Foundry and revm](guides/04-foundry.md)** — the patched Forge, Anvil activation and
    support boundaries, receipts, tracing, and replay.
-5. **[Migration](guides/05-migration.md)** — phased ERC-4337 and EOA migration plans,
-   rollback controls, nonce/funding boundaries, and counterfactual-address constraints.
+5. **[Post-quantum migration](contracts/docs/11-leansphincs-account.md)** — `LeanSphincsAccount`
+   and the EOA, proxy and non-upgradeable paths to it. The earlier ERC-4337 and EIP-7702
+   dual-mode guide is [deprecated](guides/deprecated/05-migration.md).
 
 ## Accounts and paymasters
 
@@ -353,16 +354,16 @@ are no longer maintained. Stateless digest formatters live under
 | `LeanSphincsFactory.sol` | Factory | CREATE2 accounts keyed by `pubKey`; initcode adopts the shared template's code via `SETCODEFROM` |
 | `LeanSphincsMigrator.sol` | 7702 delegate | One-shot EOA → LeanSphincsAccount migration via EIP-8298 `SETCODEFROM` |
 
-[`contracts/docs/09-p256-and-webauthn.md`](contracts/docs/09-p256-and-webauthn.md)
+[`contracts/docs/deprecated/09-p256-and-webauthn.md`](contracts/docs/deprecated/09-p256-and-webauthn.md)
 documents the two P256 paths, their APIs, exact WebAuthn witness profile, public-mempool
-status, and test boundaries. [`contracts/docs/10-pq.md`](contracts/docs/10-pq.md) explains
+status, and test boundaries. [`contracts/docs/deprecated/10-pq.md`](contracts/docs/deprecated/10-pq.md) explains
 how a future post-quantum verifier would use `ARBITRARY` witness bytes and records that no
 ML-DSA verifier, account, or paymaster is currently shipped.
 [`contracts/docs/11-leansphincs-account.md`](contracts/docs/11-leansphincs-account.md) documents
-`LeanSphincsAccount`, the EIP-8288 leanSPHINCS account, and how EOAs and smart accounts migrate to it. `contracts/docs/01-eoa-default-code.md`
+`LeanSphincsAccount`, the EIP-8288 leanSPHINCS account, and how EOAs and smart accounts migrate to it. `contracts/docs/deprecated/01-eoa-default-code.md`
 covers the no-contract EOA path.
 The production adapters and real factory/delegation tests are indexed in
-[the migration guide](guides/05-migration.md#executable-migration-examples).
+[the migration guide](guides/deprecated/05-migration.md#executable-migration-examples).
 
 ## Two things that will trip you up
 

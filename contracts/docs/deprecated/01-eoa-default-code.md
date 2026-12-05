@@ -1,5 +1,8 @@
 # 01 — EOA with default code
 
+> **Deprecated.** This document is no longer maintained. The maintained account and its
+> migration paths are in [`11-leansphincs-account.md`](../11-leansphincs-account.md).
+
 The simplest possible frame transaction: a plain EOA, **no contract code, no EIP-7702
 delegation**, sending a frame transaction.
 
@@ -7,7 +10,7 @@ There is no contract in this example. That is the point — the account's valida
 supplied by the protocol itself. This directory is documentation only: no source file, no
 compiler run.
 
-Spec: [`spec/EIP8141.md`](../../spec/EIP8141.md), section [Default code](../../spec/EIP8141.md)
+Spec: [`spec/EIP8141.md`](../../../spec/EIP8141.md), section [Default code](../../../spec/EIP8141.md)
 (search for `##### Default code`).
 
 ---
@@ -149,7 +152,7 @@ protocol's default-code rule changes.
 ## What the Anvil tests prove
 
 The pinned current-spec integration suite at
-[`foundry/crates/anvil/tests/it/frame_tx.rs`](../../foundry/crates/anvil/tests/it/frame_tx.rs)
+[`foundry/crates/anvil/tests/it/frame_tx.rs`](../../../foundry/crates/anvil/tests/it/frame_tx.rs)
 submits signed type-`0x06` envelopes through Anvil's raw JSON-RPC path and asserts resulting
 state. Its default-code cases pin both self-relay and sponsorship:
 
@@ -171,7 +174,7 @@ state. Its default-code cases pin both self-relay and sponsorship:
 The positive self-relay integration also checks that the sender nonce advances once, the
 payer loses value plus a non-zero fee, the SENDER target receives value and writes storage,
 and the mined transaction is retrievable as type `0x06`. These tests run in the checked-out Foundry sources. See
-[VERSIONS.md](../../VERSIONS.md#current-verification) for current results and the distinction
+[VERSIONS.md](../../../VERSIONS.md#current-verification) for current results and the distinction
 between published gitlinks and the local migration.
 
 ## Why this matters

@@ -1,5 +1,8 @@
 # 03 — Single-owner smart account (Solidity)
 
+> **Deprecated.** This document is no longer maintained. The maintained account and its
+> migration paths are in [`11-leansphincs-account.md`](../11-leansphincs-account.md).
+
 `OwnerAccount` is the canonical EIP-8141 starting point: one owner key in storage, no
 `ecrecover`, and no `execute()` wrapper. It implements the ordinary single-index account ABI:
 
@@ -158,7 +161,7 @@ Selectors:
 ## Testing
 
 `test/deprecated/OwnerAccount.t.sol` inherits the reusable
-[`AccountTestSuite`](../test/deprecated/AccountTestSuite.sol). Besides owner-specific rejection cases,
+[`AccountTestSuite`](../../test/deprecated/AccountTestSuite.sol). Besides owner-specific rejection cases,
 the inherited matrix proves shifted selected-index routing, all three approval roles, exact
 scope behavior, and the ETH-funding path. A new account test can obtain the same coverage by
 implementing `accountUnderTest()` and `accountAuthorizationSignatures()`.
