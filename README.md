@@ -100,7 +100,7 @@ are eligible; DFI proposals are excluded. Inclusion is pinned as of 2026-12-05.
 | [8272](https://eips.ethereum.org/EIPS/eip-8272) Recent roots | CFI | Verifier-frame tuple encoder; canonical verifier code is not installed |
 | [8298](https://eips.ethereum.org/EIPS/eip-8298) SETCODEFROM | CFI | Opcode 0xA7 in REVM behind Anvil `--enable-eip8298`; solc `setcodefrom` at `@future` |
 | [8151](https://eips.ethereum.org/EIPS/eip-8151) Code-restricted ecRecover | CFI | Compiler semantics and explicit Ethereum-only REVM/Foundry/Anvil opt-in |
-| [8288](https://eips.ethereum.org/EIPS/eip-8288) Dependency frames | Draft; no fork record | DEP_VERIFY frames validated, charged and receipted; proofs trusted locally |
+| [8288](https://eips.ethereum.org/EIPS/eip-8288) Dependency frames | Draft; no fork record | DEP_VERIFY frames validated, charged and receipted; mempool wrappers and per-block proofs verified when a proof backend is installed (leanVM in [`e2e/`](e2e/)), trusted otherwise |
 | [7997](https://eips.ethereum.org/EIPS/eip-7997) Deterministic factory | Glamsterdam SFI | Exact factory/runtime and Create2FactoryLib; activation nonce/fork gating not modeled |
 
 EIP-7819 and EIP-7851 were DFI'd at [ACDE 245](https://forkcast.org/calls/acde/245/)
@@ -171,6 +171,7 @@ default payer path without compatible account code or delegation.
 | [`contracts/soldeer.lock`](contracts/soldeer.lock) | Exact Kernel v3.3, Solady, forge-std, and ExcessivelySafeCall package resolution; `forge soldeer install` restores them under `contracts/dependencies/` |
 | [`spec/EIP8141.md`](spec/EIP8141.md) | Exact pinned upstream FrameTx specification |
 | [`contracts/`](contracts/) | The Foundry project: accounts in `src/accounts`, digest formatters in `src/formatters`, policy in `src/policy`, EIP helper libraries in `src/eips`, **all tests** in `test/` |
+| [`e2e/`](e2e/) | EIP-8288 end to end: LeanSphincsAccount on Anvil with real leanSPHINCS signatures and leanVM proofs |
 | [`guides/`](guides/) | Build, write, and what does not work yet |
 | [`tools/check-spec-drift.sh`](tools/check-spec-drift.sh) | Detect whether the spec moved |
 
@@ -287,6 +288,42 @@ Run the existing end-to-end transaction suite without starting a separate node:
 cargo test --manifest-path foundry/Cargo.toml --locked -p anvil --test it frame_tx
 ```
 
+### EIP-8288 dependencies end to end
+
+By default Anvil trusts every dependency. A library user can install a proof backend with
+`NodeConfig::with_dependency_backend`. The node then accepts a dependency transaction only
+inside an EIP-8288 mempool wrapper whose evidence verifies, sent with
+`anvil_sendDependencyWrapper`. Before each block commits, Anvil aggregates that evidence into
+one recursive proof of the block's dependencies and checks it. `anvil_getDependencyProof`
+serves the proof. The Anvil suite runs all of this against a stand-in backend. [`e2e/`](e2e/)
+runs it with leanVM: accounts come from the real `LeanSphincsFactory`, use real leanSPHINCS
+signatures, and send mode-0 and mode-1 wrappers, and each block proof is verified
+independently of the node:
+
+```bash
+# From the repository root; needs the contracts built with the patched forge
+(cd contracts && ../foundry/target/debug/forge build --allow-local-compiler)
+cargo test --manifest-path e2e/Cargo.toml --release
+```
+
+Known gaps (TODO):
+
+- **TODO(leanVM):** leanVM is not production ready and its proof parameters (code rate,
+  hash choices, proof size) are not final. `e2e/` pins one revision.
+- **TODO(EIP-8288):** `DEPS_HASH` is TBD upstream. `deps_hash` is a Keccak-256 placeholder.
+  leanVM proofs commit to leanVM's own encoding of the sorted claim list. That binds the same
+  set, but it is a different digest.
+- **TODO(EIP-8288):** `MAX_DEPENDENCY_PROOF_BYTES` has no upstream value. 1 MiB is a
+  placeholder.
+- **TODO(EIP-8288):** the header fields `dependency_proof_hash` and `block_deps_hash` are not
+  part of Anvil's block hash. They are only served over RPC.
+- **TODO(EIP-8288):** FOCIL (inclusion-list test cases 9 and 11), wrapper gossip, and
+  leanSTARK (`0x11`) dependencies are not covered.
+- **TODO:** the block proof uses a single level of recursion, at most 16 child proofs per
+  block (`MAX_RECURSIONS`).
+- **TODO:** EOA and Kernel migration to LeanSphincsAccount is tested in Forge
+  (`LeanSphincsMigration.t.sol`), not yet as Anvil transactions.
+
 `--enable-frame-transactions` is independent of the experimental proposal flags. Add
 `--enable-eip8151` when a test also needs those
 features.
@@ -387,6 +424,6 @@ The published gitlinks predate this migration; see [VERSIONS.md](VERSIONS.md) fo
 and verification.
 Current working-tree support and remaining gaps are recorded in [spec/README.md](spec/README.md).
 Keyed nonces use the current EIP-8250 format; recent-root verification, raw ASSERT execution,
-EIP-8288 proof verification, public-pool policy, gossip, and complete Amsterdam state-gas
+EIP-8288 proof verification outside an installed backend (see the TODOs above), public-pool policy, gossip, and complete Amsterdam state-gas
 integration remain pending. EIP-8298 SETCODEFROM requires `--enable-eip8298`. ML-DSA is not a native scheme and
 no ready verifier is shipped. EIP-8151 retains its explicit Ethereum-only opt-in.

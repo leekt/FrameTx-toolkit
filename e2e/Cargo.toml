@@ -1,0 +1,63 @@
+[package]
+name = "frametx-e2e"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+publish = false
+description = "End-to-end EIP-8288 tests: LeanSphincsAccount on Anvil with real leanSPHINCS signatures and leanVM proofs"
+
+# Standalone: the toolkit root is not a Cargo workspace.
+[workspace]
+
+[dependencies]
+anvil = { path = "../foundry/crates/anvil" }
+foundry-primitives = { path = "../foundry/crates/primitives" }
+alloy-primitives = "1.6.1"
+alloy-rpc-types = "2.4.0"
+alloy-serde = "2.4.0"
+alloy-network = "2.4.0"
+alloy-eips = "2.4.0"
+serde_json = "1.0"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+# TODO(leanVM): parameters are not final and leanVM is not production ready;
+# pinned to the revision whose API this crate was written against.
+lean_vm = { git = "https://github.com/leanEthereum/leanVM.git", rev = "de5d74a5ae9ce2390113fb0f6f83281fd357b3bb" }
+
+# Proving in an unoptimized build takes minutes per proof.
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 3
+
+# Kept identical to ../foundry/Cargo.toml's [patch.crates-io], so this crate
+# builds the same revm and the same forks of Foundry's dependencies.
+[patch.crates-io]
+revm = { git = "https://github.com/leekt/revm", rev = "78397beb08909a0e0be69a84ebc8a9f45d362d86" }
+revm-bytecode = { git = "https://github.com/leekt/revm", rev = "78397beb08909a0e0be69a84ebc8a9f45d362d86" }
+revm-context = { git = "https://github.com/leekt/revm", rev = "78397beb08909a0e0be69a84ebc8a9f45d362d86" }
+revm-context-interface = { git = "https://github.com/leekt/revm", rev = "78397beb08909a0e0be69a84ebc8a9f45d362d86" }
+revm-database = { git = "https://github.com/leekt/revm", rev = "78397beb08909a0e0be69a84ebc8a9f45d362d86" }
+revm-database-interface = { git = "https://github.com/leekt/revm", rev = "78397beb08909a0e0be69a84ebc8a9f45d362d86" }
+revm-handler = { git = "https://github.com/leekt/revm", rev = "78397beb08909a0e0be69a84ebc8a9f45d362d86" }
+revm-inspector = { git = "https://github.com/leekt/revm", rev = "78397beb08909a0e0be69a84ebc8a9f45d362d86" }
+revm-interpreter = { git = "https://github.com/leekt/revm", rev = "78397beb08909a0e0be69a84ebc8a9f45d362d86" }
+revm-precompile = { git = "https://github.com/leekt/revm", rev = "78397beb08909a0e0be69a84ebc8a9f45d362d86" }
+revm-primitives = { git = "https://github.com/leekt/revm", rev = "78397beb08909a0e0be69a84ebc8a9f45d362d86" }
+revm-state = { git = "https://github.com/leekt/revm", rev = "78397beb08909a0e0be69a84ebc8a9f45d362d86" }
+solar-compiler = { git = "https://github.com/paradigmxyz/solar", rev = "a38f69e4f2e2267c549555a980aef6b0b1f249eb" }
+solar-cli = { git = "https://github.com/paradigmxyz/solar", rev = "a38f69e4f2e2267c549555a980aef6b0b1f249eb" }
+solar-lint = { git = "https://github.com/paradigmxyz/solar", rev = "a38f69e4f2e2267c549555a980aef6b0b1f249eb" }
+foundry-wallets = { git = "https://github.com/foundry-rs/foundry-core", rev = "eabd2e218a7606505430d84bfeacd145e2c1eff3" }
+foundry-compilers = { git = "https://github.com/leekt/foundry-core", rev = "f415f6fef0a62f44c7faa83daa8e37b14f0e009b" }
+foundry-block-explorers = { git = "https://github.com/leekt/foundry-core", rev = "f415f6fef0a62f44c7faa83daa8e37b14f0e009b" }
+foundry-fork-db = { git = "https://github.com/leekt/foundry-core", rev = "f415f6fef0a62f44c7faa83daa8e37b14f0e009b" }
+alloy-op-evm = { git = "https://github.com/foundry-rs/optimism", rev = "566d19ee21aef0b1235c028bd1a4a98eacb95753" }
+op-alloy-consensus = { git = "https://github.com/foundry-rs/optimism", rev = "566d19ee21aef0b1235c028bd1a4a98eacb95753" }
+op-alloy-network = { git = "https://github.com/foundry-rs/optimism", rev = "566d19ee21aef0b1235c028bd1a4a98eacb95753" }
+op-alloy-rpc-types = { git = "https://github.com/foundry-rs/optimism", rev = "566d19ee21aef0b1235c028bd1a4a98eacb95753" }
+alloy-op-hardforks = { git = "https://github.com/foundry-rs/optimism", rev = "566d19ee21aef0b1235c028bd1a4a98eacb95753" }
+tempo-primitives = { git = "https://github.com/tempoxyz/tempo", rev = "0f87fa6b42c86665142432337865d1adc04238e7" }
+tempo-alloy = { git = "https://github.com/tempoxyz/tempo", rev = "0f87fa6b42c86665142432337865d1adc04238e7" }
+tempo-contracts = { git = "https://github.com/tempoxyz/tempo", rev = "0f87fa6b42c86665142432337865d1adc04238e7" }
