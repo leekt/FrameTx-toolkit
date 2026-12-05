@@ -211,3 +211,125 @@ contract LeanSphincsAccountTest is LeanSphincsFixtures {
         LeanSphincsAccount(payable(ACCOUNT)).setPubKey(bytes32(0));
     }
 }
+
+/// Two LeanSphincs parties in one transaction sharing a single dependency frame:
+/// the sender approves EXECUTION, a second LeanSphincs account sponsors PAYMENT.
+/// One DEP_VERIFY frame lists both triples; each account is routed to its own.
+/// The payer's balance check is enforced only by a native frame host, so it is
+/// covered by the Anvil end-to-end test, not here.
+contract LeanSphincsSharedDependencyTest is LeanSphincsFixtures {
+    address internal constant SENDER = address(0x5E4D);
+    address internal constant PAYER = address(0xFA7E);
+    bytes32 internal constant SENDER_KEY = keccak256("sender leanSPHINCS key");
+    bytes32 internal constant PAYER_KEY = keccak256("payer leanSPHINCS key");
+    uint256 internal constant MAX_FEE = 0.25 ether;
+
+    function setUp() public {
+        deployAccount("LeanSphincsAccount", SENDER);
+        deployAccount("LeanSphincsAccount", PAYER);
+        vm.store(SENDER, LEAN_SPHINCS_PUBKEY_SLOT, SENDER_KEY);
+        vm.store(PAYER, LEAN_SPHINCS_PUBKEY_SLOT, PAYER_KEY);
+        vm.deal(PAYER, MAX_FEE);
+    }
+
+    /// `[DEP_VERIFY(sender, payer), VERIFY sender EXECUTION, VERIFY payer PAYMENT, SENDER call]`.
+    function sharedContext(bytes memory deps, uint256 senderTriple, uint256 payerTriple)
+        internal
+        pure
+        returns (IFrameVm.FrameTx memory ctx)
+    {
+        ctx = verifyContext(SENDER, SCOPE_EXECUTION, SIG_HASH);
+        ctx.frames = new IFrameVm.FrameTxFrame[](4);
+        ctx.frames[0] = frame(MODE_DEP_VERIFY, 0, SENDER, deps);
+        ctx.frames[1] = frame(
+            MODE_VERIFY,
+            uint8(SCOPE_EXECUTION),
+            SENDER,
+            abi.encodeCall(LeanSphincsAccount.validate, (0, senderTriple))
+        );
+        ctx.frames[2] = frame(
+            MODE_VERIFY,
+            uint8(SCOPE_PAYMENT),
+            PAYER,
+            abi.encodeCall(LeanSphincsAccount.validate, (0, payerTriple))
+        );
+        ctx.frames[3] = frame(MODE_SENDER, 0, address(0xCA11), "");
+        ctx.maxFee = MAX_FEE;
+    }
+
+    function bothTriples() internal pure returns (bytes memory) {
+        return
+            abi.encodePacked(triple(LEANSPHINCS, 0, SENDER_KEY), triple(LEANSPHINCS, 0, PAYER_KEY));
+    }
+
+    function atSender(IFrameVm.FrameTx memory ctx) internal pure returns (IFrameVm.FrameTx memory) {
+        ctx.frameIndex = 1;
+        ctx.approvableScopes = SCOPE_EXECUTION;
+        return ctx;
+    }
+
+    function atPayer(IFrameVm.FrameTx memory ctx) internal pure returns (IFrameVm.FrameTx memory) {
+        ctx.frameIndex = 2;
+        ctx.frames[1].status = 1; // The sender already approved execution.
+        ctx.approvableScopes = SCOPE_PAYMENT;
+        return ctx;
+    }
+
+    function test_bothPartiesApproveFromOneFrame() public {
+        assertApprovesFrame(
+            SENDER, atSender(sharedContext(bothTriples(), 0, 1)), "sender approves EXECUTION"
+        );
+        assertApprovesFrame(
+            PAYER, atPayer(sharedContext(bothTriples(), 0, 1)), "payer approves PAYMENT"
+        );
+    }
+
+    function test_partiesCannotBorrowEachOthersTriple() public {
+        assertRefusesFrame(
+            SENDER,
+            atSender(sharedContext(bothTriples(), 1, 1)),
+            "the sender must not approve with the payer's signature"
+        );
+        assertRefusesFrame(
+            PAYER,
+            atPayer(sharedContext(bothTriples(), 0, 0)),
+            "the payer must not pay on the sender's signature"
+        );
+    }
+
+
+    /// Declaring the same triple twice is legal: `dependencies(tx)` deduplicates
+    /// it, while gas is charged per declaration. Either copy authorizes.
+    function test_duplicateDeclarationEitherCopyApproves() public {
+        bytes memory deps = abi.encodePacked(
+            triple(LEANSPHINCS, 0, SENDER_KEY),
+            triple(LEANSPHINCS, 0, SENDER_KEY),
+            triple(LEANSPHINCS, 0, PAYER_KEY)
+        );
+        assertApprovesFrame(SENDER, atSender(sharedContext(deps, 0, 2)), "first copy");
+        assertApprovesFrame(SENDER, atSender(sharedContext(deps, 1, 2)), "second copy");
+        assertApprovesFrame(PAYER, atPayer(sharedContext(deps, 0, 2)), "payer after duplicates");
+    }
+
+    /// Triples may also be split across two dependency frames.
+    function test_triplesSplitAcrossDependencyFrames() public {
+        IFrameVm.FrameTx memory ctx = sharedContext(triple(LEANSPHINCS, 0, SENDER_KEY), 0, 0);
+        IFrameVm.FrameTxFrame[] memory frames = new IFrameVm.FrameTxFrame[](5);
+        frames[0] = ctx.frames[0];
+        frames[1] = frame(MODE_DEP_VERIFY, 0, SENDER, triple(LEANSPHINCS, 0, PAYER_KEY));
+        frames[2] = ctx.frames[1];
+        frames[3] = ctx.frames[2];
+        frames[4] = ctx.frames[3];
+        frames[3].data = abi.encodeCall(LeanSphincsAccount.validate, (1, 0));
+        ctx.frames = frames;
+
+        ctx.frameIndex = 2;
+        ctx.approvableScopes = SCOPE_EXECUTION;
+        assertApprovesFrame(SENDER, ctx, "sender reads dependency frame 0");
+
+        ctx.frameIndex = 3;
+        ctx.frames[2].status = 1;
+        ctx.approvableScopes = SCOPE_PAYMENT;
+        assertApprovesFrame(PAYER, ctx, "payer reads dependency frame 1");
+    }
+}

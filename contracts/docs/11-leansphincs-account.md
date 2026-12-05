@@ -186,9 +186,27 @@ burned: anything left behind or sent there later is exposed.
 | File | What it covers |
 |---|---|
 | `test/LeanSphincsAccount.t.sol` | Approval under `BOTH` and `EXECUTION`; routing to a triple among others or to a dependency frame after the VERIFY frame; refusal for a wrong route, an out-of-range triple, a non-dependency frame index, no dependency, another key, a non-zero data hash, a leanSTARK triple, a non-dependency frame and an unset key; rotation; self-only and non-zero `setPubKey` |
+| `test/LeanSphincsAccount.t.sol` (`LeanSphincsSharedDependencyTest`) | A LeanSphincs sender (`EXECUTION`) and a LeanSphincs payer (`PAYMENT`) authorized from one shared dependency frame; neither can use the other's triple; duplicate declarations, either copy approves; triples split across two dependency frames |
 | `test/LeanSphincsMigration.t.sol` | Keyless template refuses; factory creates at the predicted address with the template's code and key, and rejects a zero key and a redeploy; EOA → in place via 7702 + SETCODEFROM (address, balance, code, key, no delegation indicator, validation); self-only and non-zero `migrate`; Kernel v3.3 proxy → in place (implementation, key, validation, ECDSA frame, 4337 and EntryPoint upgrade rails all gone); non-upgradeable `OwnerAccount` → asset move |
 
 Like the other account tests, these run the real frame opcodes under the patched revm. The
-host context comes from `setFrameTx`, and the cheatcode does not prove dependencies. Proof
-aggregation is a block-validity concern outside the EVM, and the toolkit has no leanSPHINCS
-prover.
+host context comes from `setFrameTx`, and the cheatcode does not prove dependencies. It also
+does not enforce the payer's balance in `APPROVE(PAYMENT)`; only a native frame host does.
+
+The Anvil suite (`foundry/crates/anvil/tests/it/frame_tx.rs`, `lean_sphincs_*`) sends real raw
+frame transactions to the compiled LeanSphincsAccount runtime:
+
+- **Self-relay:** carries no signature entry at all. It checks that `dependencies(tx)` replaces
+  the zero data hash with the real signature hash and that `dependency_proof_gas` is 30000. It
+  also checks the fixed dependency-frame receipt (3000 execution gas, no state gas, no logs),
+  the payer, the SENDER effect and the nonce.
+- **Wrong key or other message:** never mined.
+- **LeanSphincs payer sponsoring a LeanSphincs sender:** both authorized from one shared
+  dependency frame.
+- **Payer refusals:** a payer that cannot cover `max_cost`, or one routed to the sender's
+  triple, is never mined.
+
+**What is not tested anywhere is proof aggregation itself:** mempool wrappers, the recursive
+STARK, discard sets, and the block's proof and dependencies hashes. These are block-validity
+concerns outside the EVM. The account cannot observe them, and the toolkit has no leanSPHINCS
+prover; Anvil trusts declared dependencies locally.
