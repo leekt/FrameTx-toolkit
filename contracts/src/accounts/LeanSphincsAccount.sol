@@ -20,6 +20,13 @@ bytes32 constant LEAN_SPHINCS_PUBKEY_SLOT =
 ///         transaction's signature hash, which the zero data hash stands for.
 ///         `validate()` checks that such a triple names this account's key and
 ///         approves. Nothing else here is privileged.
+///
+///         There is no constructor: one deployed instance is a code template,
+///         and every account runs that same code. A new account is created by
+///         `LeanSphincsFactory`, an EOA migrates through `LeanSphincsMigrator`
+///         (both store the key, then adopt this code with EIP-8298
+///         `SETCODEFROM`), and a proxy points at the template and calls
+///         `setPubKey`. The template itself has no key and cannot validate.
 contract LeanSphincsAccount {
     event PubKeySet(bytes32 pubKey);
 
@@ -27,13 +34,6 @@ contract LeanSphincsAccount {
     error ZeroPubKey();
     error NoLeanSphincsDependency();
     error NothingToApprove();
-
-    /// @param initialPubKey leanSPHINCS `PK.seed (16 bytes) || PK.root (16 bytes)`.
-    ///        Zero leaves the account unusable, which is how a code template
-    ///        for EIP-8298 `SETCODEFROM` is deployed.
-    constructor(bytes32 initialPubKey) {
-        _setPubKey(initialPubKey);
-    }
 
     /// @notice VERIFY-frame entry point.
     /// @dev    Scans the transaction's dependency frames for
@@ -66,7 +66,8 @@ contract LeanSphincsAccount {
         revert NoLeanSphincsDependency();
     }
 
-    /// @notice The leanSPHINCS public key that authorizes this account.
+    /// @notice The leanSPHINCS public key that authorizes this account,
+    ///         `PK.seed (16 bytes) || PK.root (16 bytes)`.
     function pubKey() public view returns (bytes32 key) {
         bytes32 slot = LEAN_SPHINCS_PUBKEY_SLOT;
         assembly {
@@ -80,10 +81,6 @@ contract LeanSphincsAccount {
     function setPubKey(bytes32 newPubKey) external {
         if (msg.sender != address(this)) revert NotSelf();
         if (newPubKey == bytes32(0)) revert ZeroPubKey();
-        _setPubKey(newPubKey);
-    }
-
-    function _setPubKey(bytes32 newPubKey) private {
         bytes32 slot = LEAN_SPHINCS_PUBKEY_SLOT;
         assembly {
             sstore(slot, newPubKey)

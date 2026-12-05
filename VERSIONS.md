@@ -99,7 +99,7 @@ compares selected EIP contents and inclusion decisions. It exits 1 for upstream 
 
 Verified from the modified checkout on macOS arm64 against local path dependencies:
 Foundry primitives frame tests 41, Anvil Frame backend 47, raw Frame RPC 32, Anvil EIP-8151
-and EIP-8298 RPC 10, native contracts 313 (including LeanSphincsAccount and its migrations, with `enable_eip8298`), REVM
+and EIP-8298 RPC 10, native contracts 316 (including LeanSphincsAccount and its migrations, with `enable_eip8298`), REVM
 interpreter/handler/bytecode/context-interface units, full non-semantic isoltest at default
 and `@future`, and drift-checker regressions 12. The Python keyed vector matches Rust, and the
 drift check is clean against the revisions above. Foundry was re-checked

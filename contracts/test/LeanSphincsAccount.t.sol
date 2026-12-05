@@ -64,8 +64,7 @@ contract LeanSphincsAccountTest is LeanSphincsFixtures {
     bytes32 internal constant OTHER_PUBKEY = keccak256("someone else");
 
     function setUp() public {
-        address deployed = address(new LeanSphincsAccount(PUBKEY));
-        vm.etch(ACCOUNT, deployed.code);
+        deployAccount("LeanSphincsAccount", ACCOUNT);
         vm.store(ACCOUNT, LEAN_SPHINCS_PUBKEY_SLOT, PUBKEY);
     }
 

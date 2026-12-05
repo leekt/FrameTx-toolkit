@@ -5,6 +5,7 @@ import {LeanSphincsFixtures} from "./LeanSphincsAccount.t.sol";
 import {IFrameVm} from "./FrameTest.sol";
 import {LeanSphincsAccount, LEAN_SPHINCS_PUBKEY_SLOT} from "../src/accounts/LeanSphincsAccount.sol";
 import {LeanSphincsMigrator} from "../src/accounts/LeanSphincsMigrator.sol";
+import {LeanSphincsFactory} from "../src/accounts/LeanSphincsFactory.sol";
 import {OwnerAccount} from "../src/accounts/OwnerAccount.sol";
 import {KernelV33FrameAccount} from "../src/accounts/KernelV33FrameAccount.sol";
 
@@ -26,10 +27,48 @@ contract LeanSphincsMigrationTest is LeanSphincsFixtures {
     address internal constant ENTRY_POINT = address(0x4337);
 
     LeanSphincsAccount internal template;
+    LeanSphincsFactory internal factory;
 
     function setUp() public {
-        // The shared code template: a zero key makes the instance itself unusable.
-        template = new LeanSphincsAccount(bytes32(0));
+        // The one shared code template. It has no key, so it cannot validate.
+        template = new LeanSphincsAccount();
+        factory = new LeanSphincsFactory(address(template));
+    }
+
+    function test_template_hasNoKeyAndRefuses() public {
+        assertEq(template.pubKey(), bytes32(0));
+        assertRefusesFrame(
+            address(template),
+            depContext(address(template), SCOPE_BOTH, triple(LEANSPHINCS, 0, bytes32(0))),
+            "the keyless template must not validate"
+        );
+    }
+
+    // ---------------------------------------------------------------------
+    // 0. New account: factory initcode stores the key and adopts the template.
+    // ---------------------------------------------------------------------
+
+    function test_factory_createsAccountAtPredictedAddress() public {
+        address predicted = factory.getAddress(PUBKEY);
+        address account = factory.createAccount(PUBKEY);
+
+        assertEq(account, predicted, "address is fixed by the key");
+        assertEq(account.code, address(template).code, "runs exactly the template code");
+        assertEq(LeanSphincsAccount(payable(account)).pubKey(), PUBKEY);
+        assertApprovesFrame(
+            account,
+            depContext(account, SCOPE_BOTH, triple(LEANSPHINCS, 0, PUBKEY)),
+            "the new account validates through its leanSPHINCS key"
+        );
+    }
+
+    function test_factory_rejectsZeroKeyAndRedeploy() public {
+        vm.expectRevert(LeanSphincsFactory.ZeroPubKey.selector);
+        factory.createAccount(bytes32(0));
+
+        factory.createAccount(PUBKEY);
+        vm.expectRevert();
+        factory.createAccount(PUBKEY);
     }
 
     // ---------------------------------------------------------------------
@@ -157,10 +196,11 @@ contract LeanSphincsMigrationTest is LeanSphincsFixtures {
         address legacy = address(new OwnerAccount(owner));
         vm.deal(legacy, 3 ether);
 
-        // The new account is deployed (anyone may deploy it: the key is fixed by
-        // the constructor), then a SENDER frame from `legacy`, authorized by its
-        // existing owner, sends it the balance. Tokens move the same way.
-        LeanSphincsAccount fresh = new LeanSphincsAccount(PUBKEY);
+        // The new account comes from the factory (anyone may deploy it: the
+        // address commits to the key), then a SENDER frame from `legacy`,
+        // authorized by its existing owner, sends it the balance. Tokens move
+        // the same way.
+        LeanSphincsAccount fresh = LeanSphincsAccount(payable(factory.createAccount(PUBKEY)));
         vm.prank(legacy);
         (bool sent,) = address(fresh).call{value: 3 ether}("");
         assertTrue(sent);

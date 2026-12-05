@@ -343,6 +343,7 @@ Account and paymaster contracts live under
 | `P256Paymaster.sol` | Paymaster | Third-party sponsorship authorized by a protocol-verified native P256 signer |
 | `WebAuthnPaymaster.sol` | Paymaster | Third-party sponsorship authorized by a strict WebAuthn assertion |
 | `LeanSphincsAccount.sol` | Account | Post-quantum: authorized only by an EIP-8288 leanSPHINCS dependency over the sig hash |
+| `LeanSphincsFactory.sol` | Factory | CREATE2 accounts keyed by `pubKey`; initcode adopts the shared template's code via `SETCODEFROM` |
 | `LeanSphincsMigrator.sol` | 7702 delegate | One-shot EOA → LeanSphincsAccount migration via EIP-8298 `SETCODEFROM` |
 
 [`contracts/docs/09-p256-and-webauthn.md`](contracts/docs/09-p256-and-webauthn.md)

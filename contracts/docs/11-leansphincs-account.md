@@ -3,7 +3,34 @@
 [`LeanSphincsAccount`](../src/accounts/LeanSphincsAccount.sol) is the toolkit's
 post-quantum account. It is one small contract: a leanSPHINCS public key in storage, a
 `validate()` entry point, key rotation and `receive()`. It has no modules, no fallback
-signer and no ECDSA recovery path.
+signer and no ECDSA recovery path. It also has no constructor.
+
+## One code template, many accounts
+
+The contract is deployed **once**, as a code template, with `new LeanSphincsAccount()`. It
+has no constructor and no immutables. The template's key slot is empty, so the template
+itself can never validate. Every account runs exactly the template's code, and only its key
+in storage differs. Accounts come into existence three ways, all ending in the same code:
+
+| Starting point | Mechanism | Key written by |
+|---|---|---|
+| Nothing (new account) | [`LeanSphincsFactory`](../src/accounts/LeanSphincsFactory.sol): CREATE2 initcode adopts the template's code with EIP-8298 `SETCODEFROM` | the initcode |
+| EOA | [`LeanSphincsMigrator`](../src/accounts/LeanSphincsMigrator.sol): EIP-7702 delegate, then `SETCODEFROM` | `migrate` |
+| Upgradeable proxy | `upgradeTo(template)` | `setPubKey` |
+
+The factory and the migrator both copy the template's code instead of deploying a new copy,
+so no account pays the code deposit for its own copy.
+
+### New accounts: `LeanSphincsFactory`
+
+`createAccount(pubKey)` deploys `LeanSphincsInit(pubKey, template)` with CREATE2, using
+`pubKey` as the salt. The init constructor stores the key, calls `SETCODEFROM(template)`, and
+returns empty data, as EIP-8298 requires of initcode that adopts code. When the creation
+completes, the account holds the template's code.
+
+`getAddress(pubKey)` returns the address before deployment, so funds can be sent there first.
+Anyone may call `createAccount`: the address commits to the key, so whoever pays the gas gets
+the same account.
 
 ## How it validates
 
@@ -69,11 +96,7 @@ is not finished, because a quantum attacker uses whichever path is weakest.
 All three paths below are executed in
 [`test/LeanSphincsMigration.t.sol`](../test/LeanSphincsMigration.t.sol).
 
-### Prerequisite: a code template
-
-Deploy one `LeanSphincsAccount` with a zero key: `new LeanSphincsAccount(bytes32(0))`. Its
-runtime has no immutables, so every instance has the same code, and the zero key makes the
-template itself unusable. Every migration below reuses this template's code.
+Every path below reuses the code template described above.
 
 ### 1. EOA → same address (EIP-7702 + EIP-8298)
 
@@ -145,8 +168,9 @@ other delegatecall target can still write the implementation slot.
 An account whose code cannot change, such as `OwnerAccount`, `MultisigAccount` or
 `SessionKeyAccount` here, keeps its old key forever. The only PQ migration is to leave it:
 
-1. Deploy a `LeanSphincsAccount(pubKey)`, preferably through a CREATE2 factory so the address
-   is known in advance. Anyone may deploy it, because the constructor fixes the key.
+1. Create the new account with `LeanSphincsFactory.createAccount(pubKey)`, or just take
+   `getAddress(pubKey)` and deploy later. Anyone may deploy it, because the address commits
+   to the key.
 2. In one transaction from the old account, authorized by its current policy, use `SENDER`
    frames to transfer ETH, tokens and positions to the new address, and to revoke approvals.
 
@@ -158,7 +182,7 @@ burned: anything left behind or sent there later is exposed.
 | File | What it covers |
 |---|---|
 | `test/LeanSphincsAccount.t.sol` | Approval under `BOTH` and `EXECUTION`; matching triple among others or after the VERIFY frame; refusal for no dependency, another key, a non-zero data hash, a leanSTARK triple, a non-dependency frame and an unset key; rotation; self-only and non-zero `setPubKey` |
-| `test/LeanSphincsMigration.t.sol` | EOA → in place via 7702 + SETCODEFROM (address, balance, code, key, no delegation indicator, validation); self-only and non-zero `migrate`; Kernel v3.3 proxy → in place (implementation, key, validation, ECDSA frame, 4337 and EntryPoint upgrade rails all gone); non-upgradeable `OwnerAccount` → asset move |
+| `test/LeanSphincsMigration.t.sol` | Keyless template refuses; factory creates at the predicted address with the template's code and key, and rejects a zero key and a redeploy; EOA → in place via 7702 + SETCODEFROM (address, balance, code, key, no delegation indicator, validation); self-only and non-zero `migrate`; Kernel v3.3 proxy → in place (implementation, key, validation, ECDSA frame, 4337 and EntryPoint upgrade rails all gone); non-upgradeable `OwnerAccount` → asset move |
 
 Like the other account tests, these run the real frame opcodes under the patched revm. The
 host context comes from `setFrameTx`, and the cheatcode does not prove dependencies. Proof
