@@ -2,7 +2,7 @@
 
 [`LeanSphincsAccount`](../src/accounts/LeanSphincsAccount.sol) is the toolkit's
 post-quantum account. It is one small contract: a leanSPHINCS public key in storage, a
-`validate()` entry point, key rotation and `receive()`. It has no modules, no fallback
+`validate(frameIndex, tripleIndex)` entry point, key rotation and `receive()`. It has no modules, no fallback
 signer and no ECDSA recovery path. It also has no constructor.
 
 ## One code template, many accounts
@@ -42,7 +42,7 @@ like this:
 | # | Mode | Target | Data |
 |---|---|---|---|
 | 0 | `DEP_VERIFY` (4) | null (the sender) | `0x…10 ‖ 0x00…00 ‖ pubKey`: 96 bytes |
-| 1 | `VERIFY` (1), scope `BOTH` | account | `validate()` (`0x6901f668`) |
+| 1 | `VERIFY` (1), scope `BOTH` | account | `validate(0, 0)` (`0x19730b44`) |
 | 2… | `SENDER` | anything | the calls to make |
 
 The triple is `(scheme, data_hash, verification_key_hash)`:
@@ -58,13 +58,17 @@ The protocol fixes the frame's other fields: `flags = 0`, `value = 0`, `limits.e
 3000` per triple, `limits.state = 0`. The frame must not end an atomic batch. Each triple also
 adds `dependency_proof_gas = 30000` of intrinsic gas.
 
-`validate()` walks the transaction's frames and approves if any `DEP_VERIFY` frame carries
-`(0x10, 0, pubKey())`. It refuses all of the following:
+`validate(frameIndex, tripleIndex)` reads exactly one triple: the one the transaction
+builder points it at. It approves if that triple is `(0x10, 0, pubKey())`. The indices are
+VERIFY calldata, which the signature hash covers, so they cannot be re-routed after signing,
+and validation costs the same however many frames or triples the transaction carries. It
+refuses all of the following:
 
-- no dependency frame, or only other keys;
+- a `frameIndex` that is not a `DEP_VERIFY` frame, or a `tripleIndex` past its last triple;
+- a triple naming another key;
 - the right key with a **non-zero** data hash, which is a signature over some other message;
 - the right 32 bytes under `LEANSTARK_SCHEME` (0x11), which is not a signature;
-- the triple bytes in a non-`DEP_VERIFY` frame, which no one proves;
+- the triple bytes in a non-`DEP_VERIFY` frame, which no one proves (the first rule);
 - an unset (zero) key.
 
 The dependency may sit before or after the VERIFY frame: dependencies bind the
@@ -130,7 +134,7 @@ Notes:
 - EIP-8298 is experimental. Anvil needs `--enable-eip8298`, and forge needs
   `enable_eip8298 = true`, which this project's `foundry.toml` sets.
 - Do not combine the authorization and `migrate` across two transactions unless you must. A
-  delegated but unmigrated EOA has no `validate()`, so it can send only legacy-typed
+  delegated but unmigrated EOA has no `validate`, so it can send only legacy-typed
   transactions until it calls `migrate`.
 - If the EOA already delegates to another frame account, such as
   [`EOA7702FrameAccount`](../src/deprecated/EOA7702FrameAccount.sol), the same type-4
@@ -181,7 +185,7 @@ burned: anything left behind or sent there later is exposed.
 
 | File | What it covers |
 |---|---|
-| `test/LeanSphincsAccount.t.sol` | Approval under `BOTH` and `EXECUTION`; matching triple among others or after the VERIFY frame; refusal for no dependency, another key, a non-zero data hash, a leanSTARK triple, a non-dependency frame and an unset key; rotation; self-only and non-zero `setPubKey` |
+| `test/LeanSphincsAccount.t.sol` | Approval under `BOTH` and `EXECUTION`; routing to a triple among others or to a dependency frame after the VERIFY frame; refusal for a wrong route, an out-of-range triple, a non-dependency frame index, no dependency, another key, a non-zero data hash, a leanSTARK triple, a non-dependency frame and an unset key; rotation; self-only and non-zero `setPubKey` |
 | `test/LeanSphincsMigration.t.sol` | Keyless template refuses; factory creates at the predicted address with the template's code and key, and rejects a zero key and a redeploy; EOA → in place via 7702 + SETCODEFROM (address, balance, code, key, no delegation indicator, validation); self-only and non-zero `migrate`; Kernel v3.3 proxy → in place (implementation, key, validation, ECDSA frame, 4337 and EntryPoint upgrade rails all gone); non-upgradeable `OwnerAccount` → asset move |
 
 Like the other account tests, these run the real frame opcodes under the patched revm. The

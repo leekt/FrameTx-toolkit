@@ -36,34 +36,31 @@ contract LeanSphincsAccount {
     error NothingToApprove();
 
     /// @notice VERIFY-frame entry point.
-    /// @dev    Scans the transaction's dependency frames for
-    ///         `(0x10, 0, pubKey())`. A non-zero data hash is a signature over
-    ///         some other message and does not authorize this transaction, and a
-    ///         leanSTARK triple with the same 32 bytes is not a signature at all.
-    ///         The triple may sit in any frame: dependencies bind the whole
+    /// @param frameIndex The `DEP_VERIFY` frame carrying this account's triple.
+    /// @param tripleIndex The triple's position in that frame's data.
+    /// @dev    The triple must be `(0x10, 0, pubKey())`. A non-zero data hash is a
+    ///         signature over some other message and does not authorize this
+    ///         transaction, and a leanSTARK triple with the same 32 bytes is not a
+    ///         signature at all. Both indices arrive as VERIFY calldata, which the
+    ///         signature hash covers, so they cannot be re-routed after signing.
+    ///         The dependency frame may sit anywhere: dependencies bind the whole
     ///         transaction body, whatever their position.
-    function validate() external {
+    function validate(uint256 frameIndex, uint256 tripleIndex) external {
         bytes32 key = pubKey();
-        if (key == bytes32(0)) revert NoLeanSphincsDependency();
+        // dependencyCount is 0 for any frame that is not DEP_VERIFY.
+        if (
+            key == bytes32(0) || tripleIndex >= FrameTxLib.dependencyCount(frameIndex)
+                || FrameTxLib.dependencyScheme(frameIndex, tripleIndex)
+                    != FrameTxLib.DEP_SCHEME_LEANSPHINCS
+                || FrameTxLib.frameDataLoad(frameIndex, tripleIndex * 96 + 32) != bytes32(0)
+                || FrameTxLib.dependencyVkHash(frameIndex, tripleIndex) != key
+        ) revert NoLeanSphincsDependency();
 
-        uint256 frames = FrameTxLib.frameCount();
-        for (uint256 i = 0; i < frames; ++i) {
-            uint256 deps = FrameTxLib.dependencyCount(i);
-            for (uint256 j = 0; j < deps; ++j) {
-                if (
-                    FrameTxLib.dependencyScheme(i, j) == FrameTxLib.DEP_SCHEME_LEANSPHINCS
-                        && FrameTxLib.dependencyVkHash(i, j) == key
-                        && FrameTxLib.frameDataLoad(i, j * 96 + 32) == bytes32(0)
-                ) {
-                    // BOTH when self-relayed, EXECUTION when a paymaster pays,
-                    // PAYMENT when this account pays for another sender.
-                    uint256 scope = FrameTxLib.frameAllowedScope(FrameTxLib.currentFrameIndex());
-                    if (scope == FrameTxLib.SCOPE_NONE) revert NothingToApprove();
-                    FrameTxLib.approve(scope); // Exits the frame.
-                }
-            }
-        }
-        revert NoLeanSphincsDependency();
+        // BOTH when self-relayed, EXECUTION when a paymaster pays,
+        // PAYMENT when this account pays for another sender.
+        uint256 scope = FrameTxLib.frameAllowedScope(FrameTxLib.currentFrameIndex());
+        if (scope == FrameTxLib.SCOPE_NONE) revert NothingToApprove();
+        FrameTxLib.approve(scope);
     }
 
     /// @notice The leanSPHINCS public key that authorizes this account,

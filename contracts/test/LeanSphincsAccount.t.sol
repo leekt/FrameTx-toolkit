@@ -37,7 +37,7 @@ abstract contract LeanSphincsFixtures is FrameTest {
         });
     }
 
-    /// `[DEP_VERIFY(deps), VERIFY(account.validate())]`, executing the VERIFY frame.
+    /// `[DEP_VERIFY(deps), VERIFY(account.validate(0, 0))]`, executing the VERIFY frame.
     function depContext(address account, uint64 scope, bytes memory deps)
         internal
         pure
@@ -48,13 +48,20 @@ abstract contract LeanSphincsFixtures is FrameTest {
         // A null target resolves to the sender.
         frames[0] = frame(MODE_DEP_VERIFY, 0, account, deps);
         frames[1] = frame(
-            MODE_VERIFY,
-            uint8(scope),
-            account,
-            abi.encodeWithSelector(LeanSphincsAccount.validate.selector)
+            MODE_VERIFY, uint8(scope), account, abi.encodeCall(LeanSphincsAccount.validate, (0, 0))
         );
         ctx.frames = frames;
         ctx.frameIndex = 1;
+    }
+
+    /// Re-point the executing VERIFY frame at triple `j` of frame `i`.
+    function route(IFrameVm.FrameTx memory ctx, uint256 i, uint256 j)
+        internal
+        pure
+        returns (IFrameVm.FrameTx memory)
+    {
+        ctx.frames[ctx.frameIndex].data = abi.encodeCall(LeanSphincsAccount.validate, (i, j));
+        return ctx;
     }
 }
 
@@ -95,7 +102,33 @@ contract LeanSphincsAccountTest is LeanSphincsFixtures {
             triple(LEANSPHINCS, keccak256("other message"), PUBKEY),
             triple(LEANSPHINCS, 0, PUBKEY)
         );
-        assertApprovesFrame(ACCOUNT, depContext(ACCOUNT, SCOPE_BOTH, deps), "third triple matches");
+        assertApprovesFrame(
+            ACCOUNT,
+            route(depContext(ACCOUNT, SCOPE_BOTH, deps), 0, 2),
+            "routed to the third triple"
+        );
+        assertRefusesFrame(
+            ACCOUNT, route(depContext(ACCOUNT, SCOPE_BOTH, deps), 0, 0), "routed to another key"
+        );
+        assertRefusesFrame(
+            ACCOUNT, route(depContext(ACCOUNT, SCOPE_BOTH, deps), 0, 1), "routed to another message"
+        );
+    }
+
+    function test_refusesTripleIndexOutOfRange() public {
+        assertRefusesFrame(
+            ACCOUNT,
+            route(depContext(ACCOUNT, SCOPE_BOTH, triple(LEANSPHINCS, 0, PUBKEY)), 0, 1),
+            "an index past the frame's triples must not read padding"
+        );
+    }
+
+    function test_refusesFrameIndexOfNonDependencyFrame() public {
+        assertRefusesFrame(
+            ACCOUNT,
+            route(depContext(ACCOUNT, SCOPE_BOTH, triple(LEANSPHINCS, 0, PUBKEY)), 1, 0),
+            "routing to the VERIFY frame itself must refuse"
+        );
     }
 
     function test_approvesDependencyFrameAfterVerifyFrame() public {
@@ -103,7 +136,7 @@ contract LeanSphincsAccountTest is LeanSphincsFixtures {
         (ctx.frames[0], ctx.frames[1]) = (ctx.frames[1], ctx.frames[0]);
         ctx.frames[1] = frame(MODE_DEP_VERIFY, 0, ACCOUNT, triple(LEANSPHINCS, 0, PUBKEY));
         ctx.frameIndex = 0;
-        assertApprovesFrame(ACCOUNT, ctx, "dependencies bind the tx wherever they sit");
+        assertApprovesFrame(ACCOUNT, route(ctx, 1, 0), "dependencies bind the tx wherever they sit");
     }
 
     function test_refusesWithoutDependency() public {
