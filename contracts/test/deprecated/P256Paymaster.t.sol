@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {IFrameVm} from "./FrameTest.sol";
+import {IFrameVm} from "../FrameTest.sol";
 import {PaymasterTestSuite} from "./PaymasterTestSuite.sol";
-import {P256Paymaster} from "../src/accounts/P256Paymaster.sol";
+import {P256Paymaster} from "../../src/deprecated/P256Paymaster.sol";
 
 /// P256 paymaster policy tests. Inheriting PaymasterTestSuite proves that this
 /// paymaster sponsors every account implementation in the toolkit.

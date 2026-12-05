@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {IFrameVm} from "./FrameTest.sol";
+import {IFrameVm} from "../FrameTest.sol";
 import {PaymasterTestSuite} from "./PaymasterTestSuite.sol";
 
 /// examples/06-paymaster, executed against the real opcodes.

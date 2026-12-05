@@ -98,8 +98,8 @@ the stock-tooling boundary just happens to fall in the same place.
 ## Account and paymaster examples
 
 [`LeanSphincsAccount`](src/accounts/LeanSphincsAccount.sol) is the maintained account; see
-[`docs/11-leansphincs-account.md`](docs/11-leansphincs-account.md). The accounts in the first
-table below are **deprecated**. They live in [`src/deprecated`](src/deprecated), with their
+[`docs/11-leansphincs-account.md`](docs/11-leansphincs-account.md). The accounts and paymasters in
+the tables below are **deprecated**. They live in [`src/deprecated`](src/deprecated), with their
 tests in [`test/deprecated`](test/deprecated), and are kept compiling and tested but no longer
 maintained.
 
@@ -158,7 +158,7 @@ contract. The three `accountSuite*` address hooks may also be overridden if a su
 default fixture address.
 
 New paymaster tests should inherit
-[`PaymasterTestSuite`](test/PaymasterTestSuite.sol) and provide the deployed target, its
+[`PaymasterTestSuite`](test/deprecated/PaymasterTestSuite.sol) and provide the deployed target, its
 trusted protocol signature, calldata selecting its authorization index, and an accepted
 max-cost fixture through `_paymasterUnderTest()`, `_paymasterTestSignature()`,
 `_paymasterTestCall(uint256)`, and `_paymasterTestMaxCost()`. Its shared, shifted signature

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {IFrameVm} from "./FrameTest.sol";
+import {IFrameVm} from "../FrameTest.sol";
 import {PaymasterTestSuite} from "./PaymasterTestSuite.sol";
-import {WebAuthnPaymaster} from "../src/accounts/WebAuthnPaymaster.sol";
-import {Base64Url} from "../src/crypto/Base64Url.sol";
+import {WebAuthnPaymaster} from "../../src/deprecated/WebAuthnPaymaster.sol";
+import {Base64Url} from "../../src/crypto/Base64Url.sol";
 
 /// WebAuthn paymaster tests. Inheriting PaymasterTestSuite proves sponsorship
 /// across the toolkit account matrix; focused cases pin assertion and cost policy.

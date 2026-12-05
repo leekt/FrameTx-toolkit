@@ -44,7 +44,7 @@ Both adapters' test fixtures inherit the shared
 [`AccountTestSuite`](../../contracts/test/deprecated/AccountTestSuite.sol), which covers self-validation and
 payment (`BOTH`), validation under external sponsorship (`EXECUTION`), and sponsoring another
 sender with payment-only authority (`PAYMENT`). The shared
-[`PaymasterTestSuite`](../../contracts/test/PaymasterTestSuite.sol) also requires every example
+[`PaymasterTestSuite`](../../contracts/test/deprecated/PaymasterTestSuite.sol) also requires every example
 paymasters to sponsor each migrated account. These are real contract/delegation and opcode
 tests under synthetic `setFrameTx` context; they do not turn the migration fixtures into a
 public-bundler or raw type-`0x06` end-to-end test.

@@ -243,7 +243,7 @@ To add an account:
 ```
 
 Paymaster implementations have the parallel
-[`contracts/test/PaymasterTestSuite.sol`](contracts/test/PaymasterTestSuite.sol). Its
+[`contracts/test/deprecated/PaymasterTestSuite.sol`](contracts/test/deprecated/PaymasterTestSuite.sol). Its
 four hooks provide the deployed paymaster, one trusted signature, scalar index-selecting
 calldata, and accepted max cost; inherited cases require sponsorship of all configured account targets:
 `OwnerAccount`, `MultisigAccount`, `SessionKeyAccount` through its owner, `P256Account`,
@@ -307,13 +307,12 @@ features.
 ## Accounts and paymasters
 
 [`LeanSphincsAccount`](contracts/src/accounts/LeanSphincsAccount.sol) is the maintained
-account, together with its factory and EOA migrator. Paymasters also live under
-[`contracts/src/accounts`](contracts/src/accounts).
+account, together with its factory and EOA migrator.
 
-**Deprecated:** every other account and migration adapter moved to
+**Deprecated:** every other account, migration adapter and paymaster moved to
 [`contracts/src/deprecated`](contracts/src/deprecated), and their tests moved to
 [`contracts/test/deprecated`](contracts/test/deprecated). They still compile and their tests
-still run. The paymaster suite and the LeanSphincs migration tests use them as fixtures. They
+still run. The LeanSphincs migration tests use some of them as fixtures. They
 are no longer maintained. Stateless digest formatters live under
 [`contracts/src/formatters`](contracts/src/formatters). Their notes and tests are in
 [`contracts/docs`](contracts/docs) and [`contracts/test`](contracts/test).

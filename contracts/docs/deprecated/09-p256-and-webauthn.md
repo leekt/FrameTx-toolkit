@@ -63,7 +63,7 @@ a key carried by an actual native P256 signature is a valid curve point. Because
 
 ### `P256Paymaster`
 
-[`P256Paymaster.sol`](../../src/accounts/P256Paymaster.sol) has immutable `owner`,
+[`P256Paymaster.sol`](../../src/deprecated/P256Paymaster.sol) has immutable `owner`,
 `sponsorSigner`, and `maxSponsoredCost` values.
 
 | API | Behavior |
@@ -180,7 +180,7 @@ moving P256 key authority out of FrameKernel.
 ## WebAuthn transaction entry
 
 The standalone [`WebAuthnAccount.sol`](../../src/deprecated/WebAuthnAccount.sol) and
-[`WebAuthnPaymaster.sol`](../../src/accounts/WebAuthnPaymaster.sol) receive one selected
+[`WebAuthnPaymaster.sol`](../../src/deprecated/WebAuthnPaymaster.sol) receive one selected
 signature index directly. That entry must be:
 
 | Entry field | Required value |
@@ -386,7 +386,7 @@ P256 and WebAuthn tests and by FrameKernel's native-P256 and WebAuthn-formatter 
 the three roles above, shifted selected indices, unselected-proof rejection, exact scope
 behavior, invalid selections, and ordinary ETH funding.
 
-[`PaymasterTestSuite.sol`](../../test/PaymasterTestSuite.sol) is inherited by all three example
+[`PaymasterTestSuite.sol`](../../test/deprecated/PaymasterTestSuite.sol) is inherited by all three example
 paymaster tests: `SponsoringPaymasterTest`, `P256PaymasterTest`, and
 `WebAuthnPaymasterTest`. Each paymaster must sponsor the same account matrix from a
 shared signature envelope:

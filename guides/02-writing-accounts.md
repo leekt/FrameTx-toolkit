@@ -299,7 +299,7 @@ the canonical signature hash can also override `accountSuiteSigHash()`; the WebA
 does so to build its assertion challenge.
 
 Paymasters have the parallel
-[`contracts/test/PaymasterTestSuite.sol`](../contracts/test/PaymasterTestSuite.sol). A
+[`contracts/test/deprecated/PaymasterTestSuite.sol`](../contracts/test/deprecated/PaymasterTestSuite.sol). A
 concrete paymaster test supplies `_paymasterUnderTest()`, `_paymasterTestSignature()`,
 `_paymasterTestCall(uint256)`, and `_paymasterTestMaxCost()`. The inherited matrix uses one
 shared, shifted signature envelope to require sponsorship of all configured targets:

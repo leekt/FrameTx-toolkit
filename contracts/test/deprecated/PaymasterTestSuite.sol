@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {FrameTest, IFrameVm} from "./FrameTest.sol";
-import {Base64Url} from "../src/crypto/Base64Url.sol";
+import {FrameTest, IFrameVm} from "../FrameTest.sol";
+import {Base64Url} from "../../src/crypto/Base64Url.sol";
 
 import {Kernel} from "kernel-v3.3/Kernel.sol";
 import {KernelFactory} from "kernel-v3.3/factory/KernelFactory.sol";

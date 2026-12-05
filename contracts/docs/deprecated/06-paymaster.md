@@ -1,5 +1,8 @@
 # 06 — Sponsoring Paymaster (Solidity)
 
+> **Deprecated.** This document is no longer maintained. The maintained account and its
+> migration paths are in [`11-leansphincs-account.md`](../11-leansphincs-account.md).
+
 A third party pays the gas for someone else's transaction. This is the other half of
 account abstraction: example 03/04/05 show an account approving its own *execution*;
 this one shows a different address approving the *payment*.
@@ -9,7 +12,7 @@ but that private-inclusion role reads policy storage outside `tx.sender`. This d
 paymaster keeps its validation policy in immutables, avoiding that particular public-mempool
 storage-read violation (while retaining the other caveats below).
 
-Source: [`SponsoringPaymaster.sol`](../src/accounts/SponsoringPaymaster.sol)
+Source: [`SponsoringPaymaster.sol`](../../src/deprecated/SponsoringPaymaster.sol)
 
 ## What it does
 
@@ -75,9 +78,9 @@ canonical transaction signature. All three current paymasters use the same
 
 The algorithm-specific alternatives keep their checks exact:
 
-- [`P256Paymaster`](deprecated/09-p256-and-webauthn.md#p256paymaster) requires native `P256` scheme
+- [`P256Paymaster`](09-p256-and-webauthn.md#p256paymaster) requires native `P256` scheme
   `0x02`;
-- [`WebAuthnPaymaster`](deprecated/09-p256-and-webauthn.md#webauthnpaymaster) requires its exact
+- [`WebAuthnPaymaster`](09-p256-and-webauthn.md#webauthnpaymaster) requires its exact
   contract-verified `ARBITRARY` assertion profile.
 
 None widens another paymaster's accepted algorithm merely because all three expose the same
@@ -187,8 +190,8 @@ allowance pull, tight expiry) are out of scope here.
 
 ## Reusable paymaster conformance suite
 
-`test/SponsoringPaymaster.t.sol` inherits
-[`PaymasterTestSuite`](../test/PaymasterTestSuite.sol). A new paymaster test can inherit the
+`test/deprecated/SponsoringPaymaster.t.sol` inherits
+[`PaymasterTestSuite`](../../test/deprecated/PaymasterTestSuite.sol). A new paymaster test can inherit the
 same suite by deploying, configuring, and funding its subject in `setUp()`, then implementing:
 
 ```solidity
