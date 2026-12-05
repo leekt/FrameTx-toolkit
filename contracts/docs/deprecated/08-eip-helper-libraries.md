@@ -1,9 +1,12 @@
 # 08 — EIP helper libraries
 
+> **Deprecated.** This document is no longer maintained. The maintained account and its
+> migration paths are in [`11-leansphincs-account.md`](../11-leansphincs-account.md).
+
 The supported deployment helper is `Create2FactoryLib` (EIP-7997). EIP-7819 and EIP-7851
 were declined for Hegotá, so their libraries and opcode harnesses are removed. EIP-8298
 is the selected code-reuse proposal, but its opcode is still TBD and has no library yet.
-See [the current AA set](../../spec/README.md).
+See [the current AA set](../../../spec/README.md).
 
 ## Create2FactoryLib
 
