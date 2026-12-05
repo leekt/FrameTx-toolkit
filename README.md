@@ -342,12 +342,16 @@ Account and paymaster contracts live under
 | `SponsoringPaymaster.sol` | Paymaster | Third-party sponsorship authorized by a protocol-verified secp256k1 signer |
 | `P256Paymaster.sol` | Paymaster | Third-party sponsorship authorized by a protocol-verified native P256 signer |
 | `WebAuthnPaymaster.sol` | Paymaster | Third-party sponsorship authorized by a strict WebAuthn assertion |
+| `LeanSphincsAccount.sol` | Account | Post-quantum: authorized only by an EIP-8288 leanSPHINCS dependency over the sig hash |
+| `LeanSphincsMigrator.sol` | 7702 delegate | One-shot EOA → LeanSphincsAccount migration via EIP-8298 `SETCODEFROM` |
 
 [`contracts/docs/09-p256-and-webauthn.md`](contracts/docs/09-p256-and-webauthn.md)
 documents the two P256 paths, their APIs, exact WebAuthn witness profile, public-mempool
 status, and test boundaries. [`contracts/docs/10-pq.md`](contracts/docs/10-pq.md) explains
 how a future post-quantum verifier would use `ARBITRARY` witness bytes and records that no
-ML-DSA verifier, account, or paymaster is currently shipped. `contracts/docs/01-eoa-default-code.md`
+ML-DSA verifier, account, or paymaster is currently shipped.
+[`contracts/docs/11-leansphincs-account.md`](contracts/docs/11-leansphincs-account.md) documents
+`LeanSphincsAccount`, the EIP-8288 leanSPHINCS account, and how EOAs and smart accounts migrate to it. `contracts/docs/01-eoa-default-code.md`
 covers the no-contract EOA path.
 The production adapters and real factory/delegation tests are indexed in
 [the migration guide](guides/05-migration.md#executable-migration-examples).

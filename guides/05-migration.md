@@ -276,6 +276,18 @@ installation authorization. The cheatcode mutates the delegation indicator direc
 outer transaction's sender nonce increment. Production nonce planning must therefore account
 separately for authorization processing and the outer transaction, as described above.
 
+## Post-quantum: migrating to LeanSphincsAccount
+
+EIP-8288 makes a leanSPHINCS signature a transaction dependency that the block's recursive
+STARK proves. [`LeanSphincsAccount`](../contracts/src/accounts/LeanSphincsAccount.sol) is the
+account that accepts only such a dependency. Unlike the dual-mode paths above, a PQ migration
+must also remove every ECDSA path. The three tested paths are documented in
+[`contracts/docs/11-leansphincs-account.md`](../contracts/docs/11-leansphincs-account.md#migrating-to-a-leansphincsaccount):
+
+- an EOA, in place, through EIP-7702 and EIP-8298 `SETCODEFROM`;
+- an upgradeable proxy, in place, through `upgradeTo` and `setPubKey`;
+- a non-upgradeable account, by moving its assets to a new address.
+
 ## Phased launch and rollback checklist
 
 Use gates with observable exit criteria:

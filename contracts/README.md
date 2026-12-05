@@ -131,6 +131,9 @@ security boundaries are documented in
 The post-quantum integration boundary, including the required `ARBITRARY` witness path and
 the absence of a shipped ML-DSA verifier, account, or paymaster, is documented in
 [`docs/10-pq.md`](docs/10-pq.md).
+`LeanSphincsAccount`, the EIP-8288 post-quantum account, and the EOA, proxy and
+non-upgradeable migration paths to it are documented in
+[`docs/11-leansphincs-account.md`](docs/11-leansphincs-account.md).
 The production migration adapters, official Kernel pin, legacy execution coverage, and
 rollback boundaries are documented in [`../guides/05-migration.md`](../guides/05-migration.md#executable-migration-examples).
 

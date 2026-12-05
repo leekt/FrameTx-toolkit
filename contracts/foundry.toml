@@ -27,6 +27,8 @@ cbor_metadata = false
 bytecode_hash = "none"
 # The remaining standalone Yul file is an operand-order compiler probe, not a contract target.
 skip = ["*.yul"]
+# Experimental EIP-8298 SETCODEFROM, used by the LeanSphincsMigrator EOA path.
+enable_eip8298 = true
 
 # Solar (forge's native Solidity frontend) has no knowledge of the fork's
 # frame builtins and reports them as unresolved symbols; the patched solc is

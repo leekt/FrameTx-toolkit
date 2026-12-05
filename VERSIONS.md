@@ -33,7 +33,7 @@ at the revision below. A recursive clone restores these sources without local pa
 |---|---|---|---|
 | **Solidity gitlink (`develop`)** | `dc8539da020d729449236f438f3940dcef34f484` | 2026-12-05 | [leekt/solidity `develop`](https://github.com/leekt/solidity/tree/develop), with the current EIP-8141 compiler work merged into the fork's default development branch |
 | **revm gitlink (`main`)** | `78397beb08909a0e0be69a84ebc8a9f45d362d86` | 2026-12-05 | [leekt/revm `main`](https://github.com/leekt/revm/tree/main), with the current EIP-8141 execution work merged into the fork's default branch |
-| **Foundry gitlink (`master`)** | `d2547cc6963f1ecfb69e2595cd38cd62cd3b016f` | 2026-12-05 | [leekt/foundry `master`](https://github.com/leekt/foundry/tree/master), with the current FrameTx/Anvil integration and primary-branch dependency pins |
+| **Foundry gitlink (`master`)** | `67bc1f8d43b141f47ee8984165d01863a21e221e` | 2026-12-05 | [leekt/foundry `master`](https://github.com/leekt/foundry/tree/master), with the current FrameTx/Anvil integration and primary-branch dependency pins |
 | **foundry-core gitlink (`main`)** | `f415f6fef0a62f44c7faa83daa8e37b14f0e009b` | 2026-08-24 | [leekt/foundry-core `main`](https://github.com/leekt/foundry-core/tree/main), including experimental `@future` compiler support |
 | **ZeroDev Kernel v3.3 Soldeer dependency** | `cd697c7e21715d015e0643af22310a99aa17433b` | 2025-04-03 | [zerodevapp/kernel](https://github.com/zerodevapp/kernel/tree/cd697c7e21715d015e0643af22310a99aa17433b), exact git revision in `contracts/soldeer.lock` for the real factory/proxy/ECDSA-root migration fixture |
 | **Solady Soldeer dependency** | `3f2f5345261904463f5429c9031c3d2185c0f4fe` (`0.0.278`) | 2024-12-07 | [Vectorized/solady](https://github.com/Vectorized/solady/tree/3f2f5345261904463f5429c9031c3d2185c0f4fe), preserving the Kernel fixture's exact prior revision and providing the project-wide `solady/` import |
@@ -99,7 +99,7 @@ compares selected EIP contents and inclusion decisions. It exits 1 for upstream 
 
 Verified from the modified checkout on macOS arm64 against local path dependencies:
 Foundry primitives frame tests 41, Anvil Frame backend 47, raw Frame RPC 32, Anvil EIP-8151
-and EIP-8298 RPC 10, native contracts 311, REVM
+and EIP-8298 RPC 10, native contracts 313 (including LeanSphincsAccount and its migrations, with `enable_eip8298`), REVM
 interpreter/handler/bytecode/context-interface units, full non-semantic isoltest at default
 and `@future`, and drift-checker regressions 12. The Python keyed vector matches Rust, and the
 drift check is clean against the revisions above. Foundry was re-checked
