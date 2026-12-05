@@ -64,7 +64,7 @@ authenticator flags, constructors, and deliberate omissions are specified in
 P256 contracts require scheme `0x02`, and WebAuthn contracts require their exact
 scheme-`0x00` assertion.
 
-[`FrameKernel`](../contracts/src/accounts/FrameKernel.sol) keeps native authorization on
+[`FrameKernel`](../contracts/src/deprecated/FrameKernel.sol) keeps native authorization on
 `validate(uint256)` and exposes `validate(uint256,bytes)` for formatted P256 proofs. The
 kernel derives the P256 signer, looks up that signer's formatter, and performs P256VERIFY
 itself. [`WebAuthnFormatter`](../contracts/src/formatters/WebAuthnFormatter.sol) is only a
@@ -248,7 +248,7 @@ admission negative and mined payer, nonce, and SENDER-effect assertions.
 ## Testing an account
 
 Accounts are tested with patched Forge against the real opcodes. Inherit
-[`contracts/test/AccountTestSuite.sol`](../contracts/test/AccountTestSuite.sol), deploy and
+[`contracts/test/deprecated/AccountTestSuite.sol`](../contracts/test/deprecated/AccountTestSuite.sol), deploy and
 initialize the subject in `setUp`, and implement its two hooks:
 
 ```solidity

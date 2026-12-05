@@ -4,11 +4,11 @@ pragma solidity ^0.8.30;
 import {Base64} from "solady/utils/Base64.sol";
 
 import {AccountTestSuite} from "./AccountTestSuite.sol";
-import {IFrameVm} from "./FrameTest.sol";
-import {FrameKernel} from "../src/accounts/FrameKernel.sol";
-import {IFrameAccount} from "../src/accounts/IFrameAccount.sol";
-import {IFormatter} from "../src/formatters/IFormatter.sol";
-import {WebAuthnFormatter} from "../src/formatters/WebAuthnFormatter.sol";
+import {IFrameVm} from "../FrameTest.sol";
+import {FrameKernel} from "../../src/deprecated/FrameKernel.sol";
+import {IFrameAccount} from "../../src/deprecated/IFrameAccount.sol";
+import {IFormatter} from "../../src/formatters/IFormatter.sol";
+import {WebAuthnFormatter} from "../../src/formatters/WebAuthnFormatter.sol";
 
 abstract contract FrameKernelTestBase is AccountTestSuite {
     uint8 internal constant SCHEME_ARBITRARY = 0;

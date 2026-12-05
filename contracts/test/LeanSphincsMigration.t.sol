@@ -6,8 +6,8 @@ import {IFrameVm} from "./FrameTest.sol";
 import {LeanSphincsAccount, LEAN_SPHINCS_PUBKEY_SLOT} from "../src/accounts/LeanSphincsAccount.sol";
 import {LeanSphincsMigrator} from "../src/accounts/LeanSphincsMigrator.sol";
 import {LeanSphincsFactory} from "../src/accounts/LeanSphincsFactory.sol";
-import {OwnerAccount} from "../src/accounts/OwnerAccount.sol";
-import {KernelV33FrameAccount} from "../src/accounts/KernelV33FrameAccount.sol";
+import {OwnerAccount} from "../src/deprecated/OwnerAccount.sol";
+import {KernelV33FrameAccount} from "../src/deprecated/KernelV33FrameAccount.sol";
 
 import {Kernel} from "kernel-v3.3/Kernel.sol";
 import {KernelFactory} from "kernel-v3.3/factory/KernelFactory.sol";

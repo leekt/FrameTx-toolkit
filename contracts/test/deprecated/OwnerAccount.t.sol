@@ -2,7 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {AccountTestSuite} from "./AccountTestSuite.sol";
-import {IFrameVm} from "./FrameTest.sol";
+import {IFrameVm} from "../FrameTest.sol";
 
 /// examples/03-solidity-owner-account, executed against the real opcodes.
 contract OwnerAccountTest is AccountTestSuite {

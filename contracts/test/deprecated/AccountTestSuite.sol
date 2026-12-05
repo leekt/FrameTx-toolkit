@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {FrameTest, IFrameVm} from "./FrameTest.sol";
+import {FrameTest, IFrameVm} from "../FrameTest.sol";
 
 /// Reusable conformance tests for an EIP-8141 account implementation.
 ///

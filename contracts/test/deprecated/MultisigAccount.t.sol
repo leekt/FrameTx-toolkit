@@ -2,9 +2,9 @@
 pragma solidity ^0.8.24;
 
 import {AccountTestSuite} from "./AccountTestSuite.sol";
-import {IFrameVm} from "./FrameTest.sol";
+import {IFrameVm} from "../FrameTest.sol";
 
-/// contracts/src/accounts/MultisigAccount.sol, executed against the real opcodes.
+/// contracts/src/deprecated/MultisigAccount.sol, executed against the real opcodes.
 ///
 /// The account runs no `ecrecover`. Every protocol signature was already checked
 /// against its selected message, which may be the canonical transaction hash or

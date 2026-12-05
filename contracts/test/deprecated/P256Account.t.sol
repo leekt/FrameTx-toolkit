@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {IFrameVm} from "./FrameTest.sol";
+import {IFrameVm} from "../FrameTest.sol";
 import {AccountTestSuite} from "./AccountTestSuite.sol";
-import {P256Account} from "../src/accounts/P256Account.sol";
+import {P256Account} from "../../src/deprecated/P256Account.sol";
 
 /// P256 account policy tests. The reusable suite supplies all three account
 /// roles; the focused cases below pin this implementation's scheme and key

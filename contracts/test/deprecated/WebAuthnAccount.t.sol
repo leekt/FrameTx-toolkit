@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {IFrameVm} from "./FrameTest.sol";
+import {IFrameVm} from "../FrameTest.sol";
 import {AccountTestSuite} from "./AccountTestSuite.sol";
-import {WebAuthnAccount} from "../src/accounts/WebAuthnAccount.sol";
-import {Base64Url} from "../src/crypto/Base64Url.sol";
+import {WebAuthnAccount} from "../../src/deprecated/WebAuthnAccount.sol";
+import {Base64Url} from "../../src/crypto/Base64Url.sol";
 
 /// WebAuthn account tests. Unlike protocol P256 fixture entries, every positive
 /// assertion here contains a real P256 signature checked by precompile 0x100.

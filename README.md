@@ -246,7 +246,7 @@ To add an account:
 1. Add `contracts/src/accounts/MyAccount.sol`. Inline assembly can use `approvetx`, `txparam`,
    `frameparam`, `sigparam`, and the other toolkit builtins; forge builds it like any other
    source.
-2. Inherit [`contracts/test/AccountTestSuite.sol`](contracts/test/AccountTestSuite.sol) and
+2. Inherit [`contracts/test/deprecated/AccountTestSuite.sol`](contracts/test/deprecated/AccountTestSuite.sol) and
    implement `accountUnderTest()` plus `accountAuthorizationSignatures()`. The inherited
    cases exercise self-payment, external
    sponsorship, sponsoring another sender with PAYMENT-only authority, shifted signature routing, exact scopes, and ETH
@@ -324,8 +324,15 @@ features.
 
 ## Accounts and paymasters
 
-Account and paymaster contracts live under
-[`contracts/src/accounts`](contracts/src/accounts); stateless digest formatters live under
+[`LeanSphincsAccount`](contracts/src/accounts/LeanSphincsAccount.sol) is the maintained
+account, together with its factory and EOA migrator. Paymasters also live under
+[`contracts/src/accounts`](contracts/src/accounts).
+
+**Deprecated:** every other account and migration adapter moved to
+[`contracts/src/deprecated`](contracts/src/deprecated), and their tests moved to
+[`contracts/test/deprecated`](contracts/test/deprecated). They still compile and their tests
+still run. The paymaster suite and the LeanSphincs migration tests use them as fixtures. They
+are no longer maintained. Stateless digest formatters live under
 [`contracts/src/formatters`](contracts/src/formatters). Their notes and tests are in
 [`contracts/docs`](contracts/docs) and [`contracts/test`](contracts/test).
 
@@ -335,10 +342,10 @@ Account and paymaster contracts live under
 | `MultisigAccount.sol` | Account | k-of-n over protocol-verified signatures, with no signature parsing |
 | `SessionKeyAccount.sol` | Account | Cross-frame constraints for a delegated key, with expiry via the expiry verifier frame |
 | `P256Account.sol` | Account | Native protocol-verified P256 metadata, `keccak256(qx || qy)[12:]` signer identity, and self-call key rotation |
-| [`FrameKernel.sol`](contracts/src/accounts/FrameKernel.sol) | Account | Scheme-scoped native authorities plus modular formatted-P256 keys; the kernel authorizes and verifies P256 while stateless formatters such as [`WebAuthnFormatter`](contracts/src/formatters/WebAuthnFormatter.sol) only produce the signed digest |
+| [`FrameKernel.sol`](contracts/src/deprecated/FrameKernel.sol) | Account | Scheme-scoped native authorities plus modular formatted-P256 keys; the kernel authorizes and verifies P256 while stateless formatters such as [`WebAuthnFormatter`](contracts/src/formatters/WebAuthnFormatter.sol) only produce the signed digest |
 | `WebAuthnAccount.sol` | Account | A strict WebAuthn assertion carried as an `ARBITRARY` witness and verified at precompile `0x100` |
-| [`KernelV33FrameAccount.sol`](contracts/src/accounts/KernelV33FrameAccount.sol) | Migration adapter | A 1,014-byte, storage-free compatibility shim for an unhooked Kernel v3.3 ECDSA root; it adds Frame validation and delegates the complete legacy surface to the exact prior implementation |
-| [`EOA7702FrameAccount.sol`](contracts/src/accounts/EOA7702FrameAccount.sol) | Migration adapter | Same-address EIP-7702 delegation with secp256k1-only Frame approval and plain ETH receipt |
+| [`KernelV33FrameAccount.sol`](contracts/src/deprecated/KernelV33FrameAccount.sol) | Migration adapter | A 1,014-byte, storage-free compatibility shim for an unhooked Kernel v3.3 ECDSA root; it adds Frame validation and delegates the complete legacy surface to the exact prior implementation |
+| [`EOA7702FrameAccount.sol`](contracts/src/deprecated/EOA7702FrameAccount.sol) | Migration adapter | Same-address EIP-7702 delegation with secp256k1-only Frame approval and plain ETH receipt |
 | `SponsoringPaymaster.sol` | Paymaster | Third-party sponsorship authorized by a protocol-verified secp256k1 signer |
 | `P256Paymaster.sol` | Paymaster | Third-party sponsorship authorized by a protocol-verified native P256 signer |
 | `WebAuthnPaymaster.sol` | Paymaster | Third-party sponsorship authorized by a strict WebAuthn assertion |

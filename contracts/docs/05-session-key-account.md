@@ -200,8 +200,8 @@ Selectors:
 
 ## Testing
 
-`test/SessionKeyAccount.t.sol` inherits
-[`AccountTestSuite`](../test/AccountTestSuite.sol). Its inherited owner-authorized matrix
+`test/deprecated/SessionKeyAccount.t.sol` inherits
+[`AccountTestSuite`](../test/deprecated/AccountTestSuite.sol). Its inherited owner-authorized matrix
 proves shifted routing, self-payment, external sponsorship, payment for another sender,
 exact scopes, and funding. The concrete tests add session-key allowlist, expiry, multi-frame,
 owner-versus-session authorization, and explicit-digest coverage.

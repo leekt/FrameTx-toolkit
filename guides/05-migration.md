@@ -26,19 +26,19 @@ Primary specifications: [ERC-4337](https://eips.ethereum.org/EIPS/eip-4337),
 The repository now contains two production-shaped adapters and tests against real migration
 machinery rather than storage-only mocks:
 
-- [`KernelV33FrameAccount.sol`](../contracts/src/accounts/KernelV33FrameAccount.sol) and
-  [`KernelV33Migration.t.sol`](../contracts/test/KernelV33Migration.t.sol) exercise a deployed
+- [`KernelV33FrameAccount.sol`](../contracts/src/deprecated/KernelV33FrameAccount.sol) and
+  [`KernelV33Migration.t.sol`](../contracts/test/deprecated/KernelV33Migration.t.sol) exercise a deployed
   Kernel v3.3 proxy through a compact compatibility shim. The fixture imports the actual
   ZeroDev factory, Kernel implementation, and ECDSA root validator from the Soldeer
   dependency declared in [`contracts/foundry.toml`](../contracts/foundry.toml) and locked by
   [`contracts/soldeer.lock`](../contracts/soldeer.lock), pinned to official commit
   [`cd697c7e21715d015e0643af22310a99aa17433b`](https://github.com/zerodevapp/kernel/tree/cd697c7e21715d015e0643af22310a99aa17433b).
-- [`EOA7702FrameAccount.sol`](../contracts/src/accounts/EOA7702FrameAccount.sol) and
-  [`EOA7702Migration.t.sol`](../contracts/test/EOA7702Migration.t.sol) exercise same-address
+- [`EOA7702FrameAccount.sol`](../contracts/src/deprecated/EOA7702FrameAccount.sol) and
+  [`EOA7702Migration.t.sol`](../contracts/test/deprecated/EOA7702Migration.t.sol) exercise same-address
   installation and clearing with Foundry's EIP-7702 delegation processing.
 
 Both adapters' test fixtures inherit the shared
-[`AccountTestSuite`](../contracts/test/AccountTestSuite.sol), which covers self-validation and
+[`AccountTestSuite`](../contracts/test/deprecated/AccountTestSuite.sol), which covers self-validation and
 payment (`BOTH`), validation under external sponsorship (`EXECUTION`), and sponsoring another
 sender with payment-only authority (`PAYMENT`). The shared
 [`PaymasterTestSuite`](../contracts/test/PaymasterTestSuite.sol) also requires every example

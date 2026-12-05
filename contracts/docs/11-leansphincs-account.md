@@ -133,7 +133,7 @@ Notes:
   delegated but unmigrated EOA has no `validate()`, so it can send only legacy-typed
   transactions until it calls `migrate`.
 - If the EOA already delegates to another frame account, such as
-  [`EOA7702FrameAccount`](../src/accounts/EOA7702FrameAccount.sol), the same type-4
+  [`EOA7702FrameAccount`](../src/deprecated/EOA7702FrameAccount.sol), the same type-4
   transaction re-delegates to the migrator.
 - Without EIP-8298 there is no in-place EOA migration that removes ECDSA. Use path 3 and
   move the assets.

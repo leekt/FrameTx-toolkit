@@ -20,7 +20,7 @@ to the ignored `dependencies/` directory with `forge soldeer install`.
 
 ## What runs where
 
-| | Policy layer (`src/policy`) | Frame glue (`src/accounts`, `src/formatters`, `src/frame`, `src/eips`) |
+| | Policy layer (`src/policy`) | Frame glue (`src/accounts`, `src/deprecated`, `src/formatters`, `src/frame`, `src/eips`) |
 |---|---|---|
 | patched `forge build` | Yes | **Yes**, natively at `@future` |
 | patched `forge test` | Yes, including fuzz | **Yes** |
@@ -106,6 +106,12 @@ the stock-tooling boundary just happens to fall in the same place.
 
 ## Account and paymaster examples
 
+[`LeanSphincsAccount`](src/accounts/LeanSphincsAccount.sol) is the maintained account; see
+[`docs/11-leansphincs-account.md`](docs/11-leansphincs-account.md). The accounts in the first
+table below are **deprecated**. They live in [`src/deprecated`](src/deprecated), with their
+tests in [`test/deprecated`](test/deprecated), and are kept compiling and tested but no longer
+maintained.
+
 The reusable paymaster matrix includes the account examples and both migration adapters.
 
 | Account | Authorization path | Mutable validation policy? |
@@ -114,10 +120,10 @@ The reusable paymaster matrix includes the account examples and both migration a
 | `MultisigAccount` | Threshold over selected native signers | Owners and threshold in storage |
 | `SessionKeyAccount` | Owner or frame-constrained session key | Policy in storage |
 | `P256Account` | Selected protocol-verified native P256 signer | Rotatable signer in storage |
-| [`FrameKernel`](src/accounts/FrameKernel.sol) | Scheme-scoped native signer or formatted P256 proof | Native signers plus a slot-0 signer-to-formatter registry; the kernel owns P256 authorization/verification, while [`WebAuthnFormatter`](src/formatters/WebAuthnFormatter.sol) is stateless and owns no credential |
+| [`FrameKernel`](src/deprecated/FrameKernel.sol) | Scheme-scoped native signer or formatted P256 proof | Native signers plus a slot-0 signer-to-formatter registry; the kernel owns P256 authorization/verification, while [`WebAuthnFormatter`](src/formatters/WebAuthnFormatter.sol) is stateless and owns no credential |
 | `WebAuthnAccount` | One selected, contract-verified `ARBITRARY` assertion | Immutable credential configuration |
-| [`KernelV33FrameAccount`](src/accounts/KernelV33FrameAccount.sol) | Existing, unhooked Kernel v3.3 ECDSA root after a same-address proxy upgrade | Existing Kernel/validator storage; the 1,014-byte compatibility shim adds no storage, rejects hooked roots, and delegates the complete legacy surface to the exact prior implementation |
-| [`EOA7702FrameAccount`](src/accounts/EOA7702FrameAccount.sol) | Existing EOA secp256k1 identity through EIP-7702 delegation | No adapter storage; EOA remains the authority |
+| [`KernelV33FrameAccount`](src/deprecated/KernelV33FrameAccount.sol) | Existing, unhooked Kernel v3.3 ECDSA root after a same-address proxy upgrade | Existing Kernel/validator storage; the 1,014-byte compatibility shim adds no storage, rejects hooked roots, and delegates the complete legacy surface to the exact prior implementation |
+| [`EOA7702FrameAccount`](src/deprecated/EOA7702FrameAccount.sol) | Existing EOA secp256k1 identity through EIP-7702 delegation | No adapter storage; EOA remains the authority |
 
 | Paymaster | Authorization path | Public-pool classification |
 |---|---|---|
@@ -140,7 +146,7 @@ rollback boundaries are documented in [`../guides/05-migration.md`](../guides/05
 ## Reusable conformance suites
 
 New account tests should inherit
-[`AccountTestSuite`](test/AccountTestSuite.sol). Deploy and initialize the subject in
+[`AccountTestSuite`](test/deprecated/AccountTestSuite.sol). Deploy and initialize the subject in
 `setUp()`, then implement only:
 
 ```solidity

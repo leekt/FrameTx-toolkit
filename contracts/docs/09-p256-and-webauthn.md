@@ -42,7 +42,7 @@ but it does not authorize the replaceable frame list and these accounts reject i
 
 ### `P256Account`
 
-[`P256Account.sol`](../src/accounts/P256Account.sol) is a rotatable, single-key account.
+[`P256Account.sol`](../src/deprecated/P256Account.sol) is a rotatable, single-key account.
 
 | API | Behavior |
 |---|---|
@@ -75,7 +75,7 @@ the non-canonical paymaster rules apply.
 
 ### `FrameKernel`: native authority plus formatted P256
 
-[`FrameKernel.sol`](../src/accounts/FrameKernel.sol) is deliberately unaware of WebAuthn.
+[`FrameKernel.sol`](../src/deprecated/FrameKernel.sol) is deliberately unaware of WebAuthn.
 It has two generic lanes:
 
 - `validate(uint256)` accepts an empty-message, protocol-verified native secp256k1 or P256
@@ -176,7 +176,7 @@ moving P256 key authority out of FrameKernel.
 
 ## WebAuthn transaction entry
 
-The standalone [`WebAuthnAccount.sol`](../src/accounts/WebAuthnAccount.sol) and
+The standalone [`WebAuthnAccount.sol`](../src/deprecated/WebAuthnAccount.sol) and
 [`WebAuthnPaymaster.sol`](../src/accounts/WebAuthnPaymaster.sol) receive one selected
 signature index directly. That entry must be:
 
@@ -378,7 +378,7 @@ inclusion.
 
 ## Reusable test coverage
 
-[`AccountTestSuite.sol`](../test/AccountTestSuite.sol) is inherited by the standalone native
+[`AccountTestSuite.sol`](../test/deprecated/AccountTestSuite.sol) is inherited by the standalone native
 P256 and WebAuthn tests and by FrameKernel's native-P256 and WebAuthn-formatter tests. It checks
 the three roles above, shifted selected indices, unselected-proof rejection, exact scope
 behavior, invalid selections, and ordinary ETH funding.

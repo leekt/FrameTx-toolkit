@@ -157,8 +157,8 @@ Selectors:
 
 ## Testing
 
-`test/OwnerAccount.t.sol` inherits the reusable
-[`AccountTestSuite`](../test/AccountTestSuite.sol). Besides owner-specific rejection cases,
+`test/deprecated/OwnerAccount.t.sol` inherits the reusable
+[`AccountTestSuite`](../test/deprecated/AccountTestSuite.sol). Besides owner-specific rejection cases,
 the inherited matrix proves shifted selected-index routing, all three approval roles, exact
 scope behavior, and the ETH-funding path. A new account test can obtain the same coverage by
 implementing `accountUnderTest()` and `accountAuthorizationSignatures()`.

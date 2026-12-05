@@ -2,9 +2,9 @@
 pragma solidity ^0.8.24;
 
 import {AccountTestSuite} from "./AccountTestSuite.sol";
-import {IFrameVm} from "./FrameTest.sol";
+import {IFrameVm} from "../FrameTest.sol";
 
-import {KernelV33FrameAccount} from "../src/accounts/KernelV33FrameAccount.sol";
+import {KernelV33FrameAccount} from "../../src/deprecated/KernelV33FrameAccount.sol";
 
 import {Kernel} from "kernel-v3.3/Kernel.sol";
 import {KernelFactory} from "kernel-v3.3/factory/KernelFactory.sol";

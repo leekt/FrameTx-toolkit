@@ -2,8 +2,8 @@
 pragma solidity ^0.8.24;
 
 import {AccountTestSuite} from "./AccountTestSuite.sol";
-import {IFrameVm} from "./FrameTest.sol";
-import {EOA7702FrameAccount} from "../src/accounts/EOA7702FrameAccount.sol";
+import {IFrameVm} from "../FrameTest.sol";
+import {EOA7702FrameAccount} from "../../src/deprecated/EOA7702FrameAccount.sol";
 import {Vm} from "forge-std/Vm.sol";
 
 /// Exercises a same-address EOA migration with Foundry's real EIP-7702

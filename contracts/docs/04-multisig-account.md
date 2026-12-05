@@ -173,8 +173,8 @@ Selectors:
 
 ## Verification coverage
 
-`test/MultisigAccount.t.sol` inherits
-[`AccountTestSuite`](../test/AccountTestSuite.sol) and executes the account against the real
+`test/deprecated/MultisigAccount.t.sol` inherits
+[`AccountTestSuite`](../test/deprecated/AccountTestSuite.sol) and executes the account against the real
 frame opcodes in patched revm. The inherited matrix covers shifted routing, all three
 approval roles, exact scopes, and funding. Multisig-specific cases cover threshold
 boundaries, sorted deduplication, selected versus unselected entries, foreign and arbitrary
