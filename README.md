@@ -296,9 +296,16 @@ inside an EIP-8288 mempool wrapper whose evidence verifies, sent with
 `anvil_sendDependencyWrapper`. Before each block commits, Anvil aggregates that evidence into
 one recursive proof of the block's dependencies and checks it. `anvil_getDependencyProof`
 serves the proof. The Anvil suite runs all of this against a stand-in backend. [`e2e/`](e2e/)
-runs it with leanVM: accounts come from the real `LeanSphincsFactory`, use real leanSPHINCS
-signatures, and send mode-0 and mode-1 wrappers, and each block proof is verified
-independently of the node:
+runs it with leanVM, with EIP-3607 enforced as on mainnet (`NodeConfig::with_eip3607`):
+
+- Accounts come from the real `LeanSphincsFactory`, use real leanSPHINCS signatures, and send
+  mode-0 and mode-1 wrappers. Each block proof is verified independently of the node.
+- An EOA migrates in place with one type-4 transaction (EIP-7702 delegation to
+  `LeanSphincsMigrator`, then EIP-8298). Its ECDSA key can then neither send nor re-delegate.
+- A Kernel v3.3 account upgrades in place with an atomic batch its ECDSA owner authorizes.
+  ECDSA frame validation is then refused.
+- A non-upgradeable `OwnerAccount` moves its funds to a factory-made account.
+- After every migration, only a leanVM-verified leanSPHINCS signature moves the funds.
 
 ```bash
 # From the repository root; needs the contracts built with the patched forge
@@ -321,8 +328,12 @@ Known gaps (TODO):
   leanSTARK (`0x11`) dependencies are not covered.
 - **TODO:** the block proof uses a single level of recursion, at most 16 child proofs per
   block (`MAX_RECURSIONS`).
-- **TODO:** EOA and Kernel migration to LeanSphincsAccount is tested in Forge
-  (`LeanSphincsMigration.t.sol`), not yet as Anvil transactions.
+- **TODO:** the repository's experimental-EVM build of Kernel v3.3 is 29.7 KB, over EIP-170.
+  The Kernel e2e test lifts the code-size limit. The published Kernel build fits.
+- **TODO:** a frame transaction whose VERIFY frame refuses stays pending in Anvil's pool
+  instead of being dropped.
+- **Pre-existing, unrelated:** `eip4844::can_send_eip4844_transaction_eth_send_transaction`
+  fails in the Anvil suite (`EVM error OpcodeNotFound`), also before this work.
 
 `--enable-frame-transactions` is independent of the experimental proposal flags. Add
 `--enable-eip8151` when a test also needs those

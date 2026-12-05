@@ -206,7 +206,21 @@ frame transactions to the compiled LeanSphincsAccount runtime:
 - **Payer refusals:** a payer that cannot cover `max_cost`, or one routed to the sender's
   triple, is never mined.
 
-**What is not tested anywhere is proof aggregation itself:** mempool wrappers, the recursive
-STARK, discard sets, and the block's proof and dependencies hashes. These are block-validity
-concerns outside the EVM. The account cannot observe them, and the toolkit has no leanSPHINCS
-prover; Anvil trusts declared dependencies locally.
+With a proof backend installed, Anvil also checks proof aggregation. The same suite runs it
+against a stand-in backend: mempool wrappers in both modes, rejection of transactions without
+evidence or with forged evidence, one block proof over several wrappers, and a block proof
+narrowed when a wrapped transaction is not mined.
+
+[`e2e/`](../../e2e/) runs the whole path with real cryptography: leanSPHINCS signatures and
+leanVM proofs, with EIP-3607 enforced. It covers:
+
+- factory accounts paying out under mode-0 and mode-1 wrappers, with the block proof verified
+  independently of the node;
+- all three migrations above as real transactions: the EOA type-4 migration, after which ECDSA
+  can neither send nor re-delegate; the Kernel atomic-batch upgrade, after which ECDSA frame
+  validation is refused; and the OwnerAccount asset move;
+- after each migration, a payout authorized only by the leanSPHINCS key.
+
+The open caveats are listed as TODOs in the [README](../../README.md#eip-8288-dependencies-end-to-end):
+leanVM parameters are not final, `DEPS_HASH` is a placeholder, and the header fields are not in
+the block hash.

@@ -5014,11 +5014,15 @@ dependencies = [
 name = "frametx-e2e"
 version = "0.1.0"
 dependencies = [
+ "alloy-consensus",
  "alloy-eips",
  "alloy-network",
  "alloy-primitives",
  "alloy-rpc-types",
  "alloy-serde",
+ "alloy-signer",
+ "alloy-signer-local",
+ "alloy-sol-types",
  "anvil",
  "foundry-primitives",
  "lean_vm",
